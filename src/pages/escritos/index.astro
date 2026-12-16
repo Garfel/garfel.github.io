@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import ListaEscritos from '../../components/ListaEscritos.astro';
+import { escritosEnLista } from '../../utils';
+const escritos = await escritosEnLista();
+---
+<Base titulo="Escritos" descripcion="Todos los escritos de Mariano.">
+  <header class="encabezado">
+    <h1>Escritos</h1>
+    <p>{escritos.length === 1 ? '1 escrito' : `${escritos.length} escritos`}</p>
+  </header>
+  <ListaEscritos escritos={escritos} porAño />
+</Base>

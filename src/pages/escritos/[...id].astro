@@ -1,0 +1,146 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { escritosPublicados, etiquetaIdioma, fecha, minutos, ruta } from '../../utils';
+
+export async function getStaticPaths() {
+  const escritos = await escritosPublicados();
+  const porId = new Map(escritos.map((e) => [e.id, e]));
+  return escritos.map((escrito) => ({
+    params: { id: escrito.id },
+    props: { escrito, otro: escrito.data.traduccion ? porId.get(escrito.data.traduccion) : undefined },
+  }));
+}
+
+const { escrito, otro } = Astro.props;
+const idioma = escrito.data.idioma;
+const en = idioma === 'en';
+const forma = escrito.data.forma;
+const imagen = escrito.data.imagen;
+const auto = escrito.data.traduccionAuto;
+const otroAuto = otro?.data.traduccionAuto;
+const alternas = otro
+  ? [
+      { idioma, href: ruta(`escritos/${escrito.id}/`) },
+      { idioma: otro.data.idioma, href: ruta(`escritos/${otro.id}/`) },
+    ]
+  : [];
+const lectura = en ? 'min read' : 'min de lectura';
+const { Content, headings } = await render(escrito);
+const secciones = headings.filter((h) => h.depth === 2);
+---
+<Base titulo={escrito.data.title} descripcion={escrito.data.description} tipo="article" idioma={idioma} alternas={alternas}>
+  <div class="progreso" aria-hidden="true"></div>
+  <header class="escrito-cabecera">
+    <h1>{escrito.data.title}</h1>
+    {escrito.data.description && <p class="subtitulo">{escrito.data.description}</p>}
+    <p class="meta">
+      <time datetime={escrito.data.date.toISOString()}>{fecha(escrito.data.date, idioma)}</time>{forma === 'ensayo' && ` · ${minutos(escrito.body)} ${lectura}`}
+    </p>
+    {otro && (
+      <nav class="idiomas-cambio" aria-label={en ? 'Language' : 'Idioma'}>
+        {[escrito, otro]
+          .sort((a, b) => (a.data.idioma === 'es' ? -1 : 1) - (b.data.idioma === 'es' ? -1 : 1))
+          .map((v) =>
+            v.id === escrito.id ? (
+              <span aria-current="true" lang={v.data.idioma}>{etiquetaIdioma[v.data.idioma]}{v.data.traduccionAuto && <small class="auto"> · auto</small>}</span>
+            ) : (
+              <a href={ruta(`escritos/${v.id}/`)} hreflang={v.data.idioma} lang={v.data.idioma}>{etiquetaIdioma[v.data.idioma]}{v.data.traduccionAuto && <small class="auto"> · auto</small>}</a>
+            )
+          )}
+      </nav>
+    )}
+    {auto && otro && (
+      <p class="aviso-traduccion" role="note">
+        {en
+          ? <>Automatic translation from the Spanish original. It may not be 100% faithful. <a href={ruta(`escritos/${otro.id}/`)} hreflang="es">Read the original</a>.</>
+          : <>Traducción automática del original en inglés. Puede no ser 100 % fiel. <a href={ruta(`escritos/${otro.id}/`)} hreflang="en">Leer el original</a>.</>}
+      </p>
+    )}
+  </header>
+  {secciones.length > 2 && (
+    <details class="indice">
+      <summary>{en ? 'Contents' : 'Índice'}</summary>
+      <ol>
+        {secciones.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+      </ol>
+    </details>
+  )}
+  {imagen && (
+    <figure class="original">
+      <a href={ruta(imagen)} target="_blank" rel="noopener">
+        <img src={ruta(imagen)} alt={en ? (auto ? 'The original post, in Spanish, as an image' : 'The original post, as an image') : `La publicación original de «${escrito.data.title}», como imagen`} width={escrito.data.imagenTamano?.[0]} height={escrito.data.imagenTamano?.[1]} loading="lazy" decoding="async" />
+      </a>
+      <figcaption>{en ? (auto ? 'As I first posted it, in Spanish · tap to see it full size' : 'As I first posted it · tap to see it full size') : 'Así lo publiqué la primera vez · tócala para verla completa'}</figcaption>
+    </figure>
+  )}
+  <article class:list={['prosa', `forma-${forma}`]}>
+    <Content />
+  </article>
+  <footer class="cierre">
+    <a href={ruta('escritos/')}>{en ? '← All writings' : '← Todos los escritos'}</a>
+    <button type="button" id="compartir" data-hecho={en ? 'Link copied' : 'Enlace copiado'}>{en ? 'Share' : 'Compartir'}</button>
+  </footer>
+</Base>
+
+<script is:inline>
+  {
+    // Índice abierto en pantallas anchas
+    const indice = document.querySelector('.indice');
+    if (indice && matchMedia('(min-width: 80rem)').matches) indice.open = true;
+
+    // Barra de progreso de lectura
+    const barra = document.querySelector('.progreso');
+    const prosa = document.querySelector('.prosa');
+    const medir = () => {
+      const r = prosa.getBoundingClientRect();
+      const total = r.height - innerHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+      barra.style.transform = `scaleX(${p})`;
+    };
+    addEventListener('scroll', medir, { passive: true });
+    addEventListener('resize', medir);
+    medir();
+
+    // Los enlaces a otros sitios se abren en otra pestaña
+    prosa.querySelectorAll('a[href^="http"]').forEach((a) => {
+      if (a.host !== location.host) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    });
+
+    // Ancla "#" junto a cada subtítulo
+    prosa.querySelectorAll('h2[id], h3[id]').forEach((h) => {
+      const a = document.createElement('a');
+      a.href = `#${h.id}`;
+      a.className = 'ancla';
+      a.textContent = '#';
+      a.setAttribute('aria-label', 'Enlace a esta sección');
+      h.append(a);
+    });
+
+    // Marca en el índice la sección que se está leyendo
+    const enlaces = [...document.querySelectorAll('.indice a')];
+    const subtitulos = [...prosa.querySelectorAll('h2[id]')];
+    const marcar = () => {
+      const actual = subtitulos.filter((h) => h.getBoundingClientRect().top < innerHeight * 0.35).pop();
+      enlaces.forEach((a) => a.classList.toggle('activo', !!actual && a.getAttribute('href') === `#${actual.id}`));
+    };
+    if (enlaces.length) { addEventListener('scroll', marcar, { passive: true }); marcar(); }
+
+    // Compartir: menú del teléfono si existe; si no, copiar el enlace
+    const boton = document.getElementById('compartir');
+    const etiqueta = boton.textContent;
+    boton.addEventListener('click', async () => {
+      const datos = { title: document.title, url: location.href.split('#')[0] };
+      try {
+        if (navigator.share) { await navigator.share(datos); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      try {
+        await navigator.clipboard.writeText(datos.url);
+        boton.textContent = boton.dataset.hecho;
+      } catch {
+        boton.textContent = datos.url;
+      }
+      setTimeout(() => (boton.textContent = etiqueta), 2500);
+    });
+  }
+</script>

@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Pie from '../components/Pie.astro';
+import { SITIO } from '../sitio';
+import { ruta } from '../utils';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  tipo?: 'website' | 'article';
+  idioma?: string;
+  alternas?: { idioma: string; href: string }[];
+}
+const { titulo, descripcion = SITIO.descripcion, tipo = 'website', idioma = SITIO.idioma, alternas = [] } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : `${SITIO.nombre} · ${SITIO.subtitulo}`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang={idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" type="image/svg+xml" href={ruta('favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={SITIO.nombre} href={ruta('rss.xml')} />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:title" content={titulo || SITIO.nombre} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:site_name" content={SITIO.nombre} />
+    <meta property="og:locale" content={idioma} />
+    {alternas.map((a) => <link rel="alternate" hreflang={a.idioma} href={new URL(a.href, Astro.site)} />)}
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem('tema'); } catch {}
+        const oscuro = t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('oscuro', oscuro);
+      })();
+    </script>
+  </head>
+  <body>
+    <Nav />
+    <main>
+      <slot />
+    </main>
+    <Pie />
+    <script is:inline>
+      document.getElementById('tema')?.addEventListener('click', () => {
+        const oscuro = document.documentElement.classList.toggle('oscuro');
+        try { localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro'); } catch {}
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import ListaEscritos from '../components/ListaEscritos.astro';
+import { SITIO } from '../sitio';
+import { escritosEnLista, ruta } from '../utils';
+const escritos = await escritosEnLista();
+---
+<Base>
+  <section class="presentacion">
+    <h1>{SITIO.nombre}</h1>
+    <p class="lema">{SITIO.subtitulo}</p>
+    <p>{SITIO.presentacion}</p>
+  </section>
+  <h2 class="seccion-titulo">
+    <span>Últimos escritos</span>
+    {escritos.length > 5 && <a href={ruta('escritos/')}>Ver todos →</a>}
+  </h2>
+  <ListaEscritos escritos={escritos.slice(0, 5)} />
+</Base>

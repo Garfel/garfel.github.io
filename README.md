@@ -1,0 +1,57 @@
+# Blog de Mariano
+
+Un blog sencillo hecho con [Astro](https://astro.build). Se publica gratis en GitHub Pages.
+
+## Publicar un escrito nuevo (desde el teléfono o la computadora)
+
+1. En GitHub, abre la carpeta `src/content/escritos/`.
+2. Toca **Add file** y luego **Create new file**.
+3. Ponle un nombre corto, sin espacios ni acentos, que termine en `.md`. Por ejemplo: `mi-segundo-ensayo.md`. Ese nombre será la dirección del escrito.
+4. Pega esto arriba y cambia los textos:
+
+```
+---
+title: "El título del escrito"
+description: "Una o dos frases que lo resuman."
+date: 2027-01-10
+---
+
+Aquí va el texto. Un párrafo por bloque, separados por una línea en blanco.
+
+## Un subtítulo
+
+Para **negrita** usa dos asteriscos, para *cursiva* uno, y para un enlace: [texto](https://ejemplo.com).
+```
+
+5. Toca **Commit changes**. En uno o dos minutos el escrito aparece en el blog.
+
+¿Quieres guardarlo sin publicarlo todavía? Agrega la línea `borrador: true` debajo de `date`.
+
+### Poemas y notas
+
+Para un poema, agrega `forma: poema` debajo de `date`: cada salto de línea se respeta tal cual lo escribas, y una línea en blanco separa las estrofas. Para un texto muy breve, usa `forma: nota`.
+
+### Un escrito en dos idiomas
+
+Crea los dos archivos, por ejemplo `el-mundo-es-grande.md` y `the-world-is-vast.md`. En el de inglés agrega `idioma: en`. En cada uno agrega `traduccion:` con el nombre del otro archivo, sin `.md`:
+
+```
+traduccion: the-world-is-vast
+```
+
+Los dos escritos quedan unidos: arriba aparece un botón Español / English para pasar de uno a otro, y en la lista se muestra una sola vez, en español, con la marca ES · EN.
+
+## Cambiar el nombre o la presentación
+
+Edita `src/sitio.ts`.
+
+## Cambiar colores o letras
+
+Todo está al principio de `src/styles/global.css`.
+
+## Probarlo en una computadora (opcional)
+
+```
+npm install
+npm run dev
+```

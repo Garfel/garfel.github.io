@@ -1,0 +1,19 @@
+---
+import Marca from './Marca.astro';
+import { ruta } from '../utils';
+const actual = Astro.url.pathname;
+const enEscritos = actual.startsWith(ruta('escritos/'));
+---
+<header class="cabecera">
+  <a class="inicio" href={ruta()} title="Inicio" aria-label="Inicio"><Marca /></a>
+  <nav>
+    <a href={ruta('escritos/')} aria-current={enEscritos ? 'page' : undefined}>Escritos</a>
+    <a href={ruta('rss.xml')} title="Suscribirse por RSS" aria-label="RSS">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="18" r="1.6" fill="currentColor"/></svg>
+    </a>
+    <button id="tema" type="button" title="Cambiar a modo claro u oscuro" aria-label="Cambiar a modo claro u oscuro">
+      <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+</header>
