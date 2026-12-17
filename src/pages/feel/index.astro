@@ -3,10 +3,9 @@
 // Los textos viajan cifrados en public/feel/ (los prepara scripts/cerrar-feel.mjs)
 // y se abren en el navegador de quien sepa la contraseña.
 import Base from '../../layouts/Base.astro';
-import { ruta } from '../../utils';
 ---
 <Base titulo="Feel" lado="feel" privado>
-  <div id="feel" data-datos={ruta('feel/datos.json')} data-imagenes={ruta('feel/i/')}>
+  <div id="feel" data-datos="datos.json" data-imagenes="i/" data-formato="bin">
     <form class="candado" autocomplete="off">
       <h1 class="sr">Feel</h1>
       <label class="sr" for="clave">Password</label>
@@ -29,7 +28,7 @@ import { ruta } from '../../utils';
       let datos = null, llave = null, sobre = null;
       const urls = new Map();
 
-      const leerSobre = async () => sobre ??= await (await fetch(raiz.dataset.datos, { cache: 'no-cache' })).json();
+      const leerSobre = async () => sobre ??= await (await fetch(new URL(raiz.dataset.datos, location.href), { cache: 'no-cache' })).json();
       const derivar = async (clave) => {
         const s = await leerSobre();
         const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave.normalize('NFC').trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
@@ -44,31 +43,63 @@ import { ruta } from '../../utils';
       const imagen = async (nombre) => {
         if (!urls.has(nombre)) {
           urls.set(nombre, (async () => {
-            const b = new Uint8Array(await (await fetch(raiz.dataset.imagenes + nombre + '.bin')).arrayBuffer());
+            // En la vista previa privada las imágenes viajan como texto (.json); en el sitio, como .bin.
+            const json = raiz.dataset.formato === 'json';
+            const r = await fetch(new URL(raiz.dataset.imagenes + nombre + (json ? '.json' : '.bin'), location.href));
+            const b = json ? b64((await r.json()).b) : new Uint8Array(await r.arrayBuffer());
             const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, llave, b.slice(12));
             return URL.createObjectURL(new Blob([claro], { type: 'image/jpeg' }));
           })());
         }
         return urls.get(nombre);
       };
+      let listaVista = false;
       const pintar = async () => {
         const id = decodeURIComponent(location.hash.slice(1));
         const pieza = id && datos.piezas[id];
         caja.innerHTML = pieza ? pieza.html : datos.lista;
-        document.title = (pieza ? pieza.titulo + ' · ' : 'Feel · ') + 'Mariano Garfel';
-        if (!pieza) document.title = 'Feel · Mariano Garfel';
+        // Las hojas de la lista se acomodan solas solo la primera vez que se abre.
+        caja.classList.toggle('acomodar', !pieza && !listaVista);
+        if (!pieza) listaVista = true;
+        document.title = pieza ? pieza.titulo + ' · Mariano Garfel' : 'Feel · Mariano Garfel';
         caja.querySelectorAll('[data-cifrada]').forEach(async (el) => {
           const u = await imagen(el.dataset.cifrada);
           if (el.tagName === 'IMG') el.src = u; else el.href = u;
         });
         scrollTo(0, 0);
       };
+      // Pasar de hoja: hacia adelante la página se voltea como en un libro; hacia atrás vuelve.
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const numeroDe = (h) => { const p = datos && datos.piezas[decodeURIComponent(h.slice(1))]; return p ? p.n : 0; };
+      let actual = location.hash;
+      const pasar = () => {
+        const antes = numeroDe(actual), despues = numeroDe(location.hash);
+        actual = location.hash;
+        if (quieto || !document.startViewTransition) return pintar();
+        const html = document.documentElement;
+        html.dataset.vt = !antes ? 'hoja-adelante' : !despues ? 'hoja-atras' : despues > antes ? 'hoja-adelante' : 'hoja-atras';
+        const t = document.startViewTransition(pintar);
+        t.finished.finally(() => { delete html.dataset.vt; });
+      };
       const mostrar = async () => {
         form.hidden = true;
         caja.hidden = false;
+        actual = location.hash;
         await pintar();
       };
-      addEventListener('hashchange', () => datos && pintar());
+      addEventListener('hashchange', () => datos && pasar());
+
+      // En el teléfono también se pasa de hoja deslizando el dedo.
+      let toque = null;
+      caja.addEventListener('touchstart', (e) => { toque = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+      caja.addEventListener('touchend', (e) => {
+        if (!toque || String(getSelection())) return;
+        const dx = e.changedTouches[0].clientX - toque[0], dy = e.changedTouches[0].clientY - toque[1];
+        toque = null;
+        if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6) return;
+        const destino = caja.querySelector(dx < 0 ? '.hojas [rel=next]' : '.hojas [rel=prev]');
+        if (destino) location.hash = destino.getAttribute('href');
+      }, { passive: true });
 
       form.addEventListener('submit', async (ev) => {
         ev.preventDefault();

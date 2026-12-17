@@ -33,6 +33,8 @@ In August 2026, a team led by Zhivar Sourati published [a study](https://www.nat
 
 Most revealing is which associations weakened: the link between pronoun use and extraversion, between words about friendship and loyalty, between words about the future and age. Others survived, like the link between negative emotion and neuroticism.
 
+<aside class="destacada" aria-hidden="true"><p>There's no deception to call out. There's just less person in the text.</p></aside>
+
 Put simply: **the rewriting kept what people meant to say and erased part of what people revealed without meaning to.** It pulled the two layers apart.
 
 That doesn't turn the message into a lie. The person hid nothing; they simply stopped sending information they had never decided to send. That's why the phenomenon is so hard to see. There's no deception to call out. There's just less person in the text.
@@ -73,11 +75,17 @@ Once every minute and a half. That's not an accident. It's the mechanism. Psycho
 
 Think of something as simple as this:
 
+<div class="dialogo">
+
 "I don't think I'll be able to go."
 "You can't, or you don't want to?"
 "It's not that I don't want to. I just don't know yet if I'll get the day off."
 
+</div>
+
 In three lines, the second person caught an ambiguity, the first had to decide what they meant, and both ended up knowing something the first message didn't contain. Neither of them planned it. The misunderstanding produced the understanding.
+
+<aside class="destacada" aria-hidden="true"><p>A clumsy mistake invites a question. A fluent mistake reads as intent.</p></aside>
 
 Now let's put a machine in the middle. In 2022, Samantha Robertson and Mark Díaz [studied conversations](https://facctconference.org/static/pdfs_2022/facct22-3534638.pdf) between people who didn't share a language and talked through machine translation: 19 conversations in four pairings, from English to Spanish, Farsi, Tagalog and Igbo. Participants had a hard time telling a translation error from a misunderstanding with the other person. One said they didn't know whether something had been the translator or the person who wrote it. To another, a badly translated clarifying question sounded rude, and they concluded their partner was already tired of talking to them.
 
@@ -95,6 +103,8 @@ Add to that the signals platforms invented to tell us what happened to our messa
 
 The platform records a technical fact: the message was opened. People turn it into a conclusion about another person: they're ignoring me. And recipients, knowing that, start acting for the mark and not for the conversation.
 
+<aside class="destacada" aria-hidden="true"><p>We've never had so much evidence of receipt and so little evidence of understanding.</p></aside>
+
 Notice what all these signals have in common. They all confirm the message arrived. None confirms it was understood. And human conversation, as we saw, needs the second thing, not the first. We've never had so much evidence of receipt and so little evidence of understanding.
 
 My hypothesis, and I mark it as a hypothesis because it hasn't been measured, is that this abundance pushes out the other kind of evidence. When we know precisely that the other person read, we ask less whether they understood. "Seen" takes the place of "does that make sense?"
@@ -103,15 +113,15 @@ My hypothesis, and I mark it as a hypothesis because it hasn't been measured, is
 
 There is a serious objection to all of the above, and it's worth taking seriously because it's partly right.
 
-**The involuntary layer was never fair.** What our way of writing revealed wasn't only character. It was social class, schooling, origin, first language. In 2010, Shiri Lev-Ari and Boaz Keysar [showed](https://news.uchicago.edu/story/foreign-accents-make-speakers-seem-less-truthful-listeners-research-shows) that people judge the same statements as less true when they're read by someone with a foreign accent, even knowing that person is only reading a script. We mistake the difficulty of understanding for a lack of sincerity. If clumsiness was information, a lot of that information served to discriminate. A tool that lets someone write in English without their grammar deciding whether they get hired isn't a loss. It's justice.
+<strong class="entrada">The involuntary layer was never fair.</strong> What our way of writing revealed wasn't only character. It was social class, schooling, origin, first language. In 2010, Shiri Lev-Ari and Boaz Keysar [showed](https://news.uchicago.edu/story/foreign-accents-make-speakers-seem-less-truthful-listeners-research-shows) that people judge the same statements as less true when they're read by someone with a foreign accent, even knowing that person is only reading a script. We mistake the difficulty of understanding for a lack of sincerity. If clumsiness was information, a lot of that information served to discriminate. A tool that lets someone write in English without their grammar deciding whether they get hired isn't a loss. It's justice.
 
 I agree, with a nuance the evidence itself provides. Inyoung Shin, Hyesun Choung and Mina Choi [studied 327 people](https://escholarship.org/uc/item/0q91t81t), native and non-native English speakers, revising a cover letter with the help of AI-generated text. Among those with little confidence in their writing, non-native speakers took in more simple content and native speakers more advanced content. Their conclusion: AI can help less skilled groups with specific tasks, but sociolinguistic gaps remain. The tool doesn't erase inequality. It moves it somewhere else.
 
-**Go-betweens aren't new.** Under the arcades of the Plaza de Santo Domingo, in Mexico City, [public scribes](https://www.chilango.com/noticias/escribano-antiguo-oficio-de-santo-domingo-sobrevive-en-tiempos-de-ia/) still work, the *evangelistas*, who since the nineteenth century have written letters, paperwork and, for a long time, love letters for those who couldn't write them. Their guild was registered in 1926. Cyrano de Bergerac wrote to Roxane in another man's name. Greeting cards come with the poem printed. Nobody thought that destroyed human communication.
+<strong class="entrada">Go-betweens aren't new.</strong> Under the arcades of the Plaza de Santo Domingo, in Mexico City, [public scribes](https://www.chilango.com/noticias/escribano-antiguo-oficio-de-santo-domingo-sobrevive-en-tiempos-de-ia/) still work, the *evangelistas*, who since the nineteenth century have written letters, paperwork and, for a long time, love letters for those who couldn't write them. Their guild was registered in 1926. Cyrano de Bergerac wrote to Roxane in another man's name. Greeting cards come with the poem printed. Nobody thought that destroyed human communication.
 
 True. But there are three differences. That go-between was visible: whoever received a letter written by an *evangelista* knew, or could guess, that an *evangelista* had written it, and whoever ordered it had to walk to the plaza and pay. It was an exception, not the keyboard's factory setting. And it sat at only one end. Today the go-between is invisible, free, on by default, and shows up on both sides of the conversation. One of those scribes summed it up without meaning to: "People used to express themselves better in a letter; now they just send a WhatsApp and that's it." The problem was never that someone helped write. It was not knowing how much they helped.
 
-**Most messages don't need the person.** An appointment confirmation, a complaint to an airline, a work email. There, the message is what matters, and Purcell shows that help doesn't reduce trust. Agreed. The loss is concentrated where the person was the message: the condolence note, the apology, the declaration, the recommendation letter, the cover letter where a stranger tries to guess what you're like. The *Frontiers* review finds exactly that: the cost grows with the emotional weight of the message.
+<strong class="entrada">Most messages don't need the person.</strong> An appointment confirmation, a complaint to an airline, a work email. There, the message is what matters, and Purcell shows that help doesn't reduce trust. Agreed. The loss is concentrated where the person was the message: the condolence note, the apology, the declaration, the recommendation letter, the cover letter where a stranger tries to guess what you're like. The *Frontiers* review finds exactly that: the cost grows with the emotional weight of the message.
 
 ## 7. The second layer is flattening too
 
@@ -127,11 +137,11 @@ It's a small effect, in a particular group. But it shows the direction. If we wr
 
 If this is right, the next ten or twenty years will redistribute what means something in a message. I'll venture three predictions, which are just that, predictions.
 
-**Fluency will stop saying anything.** When a flawless text costs nothing, writing well will say about a person what good spelling in a spell-checked email says today: almost nothing. What will say something is what the tool can't supply for you: a detail only you know, a reference to something you lived through together, an opinion that's hard for you to stand behind.
+<strong class="entrada">Fluency will stop saying anything.</strong> When a flawless text costs nothing, writing well will say about a person what good spelling in a spell-checked email says today: almost nothing. What will say something is what the tool can't supply for you: a detail only you know, a reference to something you lived through together, an opinion that's hard for you to stand behind.
 
-**Value will move from the text to the exchange.** A single message can be polished. A real-time conversation is much harder to polish. What will reveal someone isn't how they write once, but how they answer the second question. Schools are already finding this out: a correct answer doesn't prove understanding. In a small MIT experiment, still a preprint, people who wrote essays with a language model [struggled to quote their own text accurately](https://arxiv.org/abs/2506.08872) and felt less ownership of it. If the writer may not really know what they wrote, the only way to know what they think is to ask them.
+<strong class="entrada">Value will move from the text to the exchange.</strong> A single message can be polished. A real-time conversation is much harder to polish. What will reveal someone isn't how they write once, but how they answer the second question. Schools are already finding this out: a correct answer doesn't prove understanding. In a small MIT experiment, still a preprint, people who wrote essays with a language model [struggled to quote their own text accurately](https://arxiv.org/abs/2506.08872) and felt less ownership of it. If the writer may not really know what they wrote, the only way to know what they think is to ask them.
 
-**Proof of understanding will have to become explicit.** For millennia we did it without noticing, once every minute and a half. If tools smooth over misunderstandings before they show and platforms replace understanding with "seen," we'll have to ask for it out loud again: tell me in your own words what you understood. It sounds like a grade-school teacher. It may well be the most useful sentence of the next decade.
+<strong class="entrada">Proof of understanding will have to become explicit.</strong> For millennia we did it without noticing, once every minute and a half. If tools smooth over misunderstandings before they show and platforms replace understanding with "seen," we'll have to ask for it out loud again: tell me in your own words what you understood. It sounds like a grade-school teacher. It may well be the most useful sentence of the next decade.
 
 Ted Chiang wrote that it's very easy to get ChatGPT to produce the sentence "I'm happy to see you," and that the one thing we can be sure of is that [ChatGPT is not happy to see you](https://longreads.com/2024/09/04/why-a-i-isnt-going-to-make-art/). He's right, but the case that worries me is a different one. When a friend sends you that same sentence polished by a machine, they probably are happy to see you. The feeling isn't false. It's just that the sentence no longer proves it. And the platform will tell you, to the second, when they read your reply. It won't tell you what it meant to them.
 

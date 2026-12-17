@@ -38,37 +38,63 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 const todos = fs.readdirSync(path.join(privado, 'escritos')).filter((f) => f.endsWith('.md')).map((f) => {
   const texto = fs.readFileSync(path.join(privado, 'escritos', f), 'utf8');
   const d = parse(texto.split(/^---\s*$/m)[1]);
-  return { id: f.replace(/\.md$/, ''), ...d, date: new Date(d.date) };
+  return { id: f.replace(/\.md$/, ''), ...d, date: new Date(d.date), cuerpo: texto.split(/^---\s*$/m).slice(2).join('---') };
 }).filter((e) => !e.borrador).sort((a, b) => b.date - a.date);
 const ids = new Set(todos.map((e) => e.id));
 const sal = cripto.getRandomValues(new Uint8Array(16));
 const nombreImagen = (archivo) => cripto.subtle.digest('SHA-256', new TextEncoder().encode(Buffer.from(sal).toString('hex') + archivo)).then((h) => Buffer.from(h).toString('hex').slice(0, 20));
 const imagenes = new Map();
 const piezas = {};
+
+// La lista: solo títulos, sin fechas ni números. Junto a cada título, la silueta de sus primeras
+// líneas (rayitas del largo de cada línea, sin palabras): más filas si el texto es más largo.
+// El orden sigue siendo del más viejo (1) al más nuevo, para saber cuál va antes y cuál después.
+const silueta = (cuerpo) => {
+  const limpio = cuerpo.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/<[^>]+>/g, '').replace(/[*_#>`]/g, '').trim();
+  const palabras = limpio.split(/\s+/).filter(Boolean).length;
+  const filas = [];
+  for (const linea of limpio.split('\n')) {
+    let n = linea.trim().length;
+    if (!n) { filas.push(0); continue; }
+    while (n > 60) { filas.push(60); n -= 60; }
+    filas.push(n);
+  }
+  const cuantas = Math.max(1, Math.min(11, Math.round(Math.sqrt(palabras) / 2.6)));
+  const elegidas = filas.slice(0, cuantas);
+  while (elegidas.length > 1 && !elegidas[elegidas.length - 1]) elegidas.pop();
+  const rayas = elegidas.map((n) => n ? `<i style="--w:${Math.max(8, Math.round(n / 60 * 100))}%"></i>` : '<i class="vacia"></i>').join('');
+  return { rayas, minutos: Math.max(1, Math.round(palabras / 200)) };
+};
+const enLista = todos.filter((e) => !(e.idioma === 'en' && e.traduccion && ids.has(e.traduccion)));
+const numero = new Map(enLista.map((e, i) => [e.id, enLista.length - i]));
+for (const e of todos) if (!numero.has(e.id) && e.traduccion) numero.set(e.id, numero.get(e.traduccion));
+const porNumero = new Map(enLista.map((e) => [numero.get(e.id), e]));
+const lista = `<ol class="lista-feel">${enLista.map((e, i) => {
+  const { rayas, minutos } = silueta(e.cuerpo);
+  return `<li style="--i:${Math.min(i, 12)}"><a href="#${e.id}"><span class="titulo" lang="${e.idioma || 'es'}">${esc(e.title)}</span><span class="silueta" aria-hidden="true">${rayas}</span><span class="sr">, ${minutos} min</span></a></li>`;
+}).join('')}</ol>`;
+
 for (const e of todos) {
   const html = fs.readFileSync(path.join(tmp, 'dist/escritos', e.id, 'index.html'), 'utf8');
   let main = html.match(/<main[^>]*>([\s\S]*)<\/main>/)[1];
+  const n = numero.get(e.id);
+  const antes = porNumero.get(n - 1), despues = porNumero.get(n + 1);
+  const vecino = (x, rel, flecha) => x ? `<a href="#${x.id}" rel="${rel}"><small>${flecha}</small><span lang="${x.idioma || 'es'}">${esc(x.title)}</span></a>` : '<span></span>';
+  const hojas = `<nav class="hojas" aria-label="Pages">${vecino(antes, 'prev', 'Previous')}<a href="#" class="indice-feel">Contents</a>${vecino(despues, 'next', 'Next')}</nav>`;
   main = main
     .replace(/<div class="progreso"[^>]*><\/div>/, '')
-    .replace(/<button[^>]*id="compartir"[\s\S]*?<\/button>/, '')
+    .replace(/<footer class="cierre"[^>]*>[\s\S]*?<\/footer>/, hojas)
     .replace(/href="\/feel\/"/g, 'href="#"')
     .replace(/href="\/escritos\/([a-z0-9-]+)\/"/g, 'href="#$1"');
+  if (!main.includes('class="hojas"')) throw new Error(`No se pudo poner la numeración en ${e.id}`);
   for (const m of [...main.matchAll(/(href|src)="\/tumblr\/([^"]+)"/g)]) {
     if (!imagenes.has(m[2])) imagenes.set(m[2], await nombreImagen(m[2]));
   }
   main = main.replace(/<a href="\/tumblr\/([^"]+)"/g, (_, a) => `<a data-cifrada="${imagenes.get(a)}"`)
              .replace(/src="\/tumblr\/([^"]+)"/g, (_, a) => `src="data:," data-cifrada="${imagenes.get(a)}"`);
   if (/\/escritos\/|\/tumblr\//.test(main)) throw new Error(`Quedó un enlace sin cambiar en ${e.id}`);
-  piezas[e.id] = { titulo: e.title, html: main };
+  piezas[e.id] = { titulo: e.title, n, html: main };
 }
-
-// 3. La lista, agrupada por año, como el resto del lado Feel.
-const corto = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const enLista = todos.filter((e) => !(e.idioma === 'en' && e.traduccion && ids.has(e.traduccion)));
-const años = [];
-for (const e of enLista) { const a = e.date.getUTCFullYear(); const g = años.at(-1); if (g && g[0] === a) g[1].push(e); else años.push([a, [e]]); }
-const lista = años.map(([a, es]) => `<section class="año-feel"><h2>${a}</h2><ul class="lista-feel">${es.map((e) =>
-  `<li><a href="#${e.id}"><span class="titulo" lang="${e.idioma || 'es'}">${esc(e.title)}</span><span class="meta">${corto.format(e.date)}</span></a></li>`).join('')}</ul></section>`).join('');
 
 // 4. Cifrar.
 const base = await cripto.subtle.importKey('raw', new TextEncoder().encode(clave.normalize('NFC').trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);

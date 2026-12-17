@@ -13,5 +13,7 @@ export default defineConfig({
   site: process.env.SITE_URL || (dueño ? `https://${dueño}.github.io` : 'http://localhost:4321'),
   base: process.env.BASE_PATH || (repo && !esSitioDeUsuario ? `/${repo}` : '/'),
   trailingSlash: 'always',
+  // Cada página se pide por adelantado cuando su enlace aparece en pantalla, así el cambio es inmediato.
+  prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
   integrations: [sitemap({ filter: (pagina) => !/\/feel\/?$/.test(pagina) })],
 });

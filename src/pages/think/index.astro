@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { escritosEnLista, lado, ruta, minutos, fecha } from '../../utils';
+import { escritosEnLista, lado, ruta, minutos } from '../../utils';
 const escritos = (await escritosEnLista()).filter((e) => lado(e) === 'think');
 ---
 <Base titulo="Think" lado="think">

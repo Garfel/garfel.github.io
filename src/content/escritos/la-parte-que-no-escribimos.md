@@ -31,6 +31,8 @@ En agosto de 2026, un equipo encabezado por Zhivar Sourati publicó en *Nature H
 
 Lo más revelador es qué asociaciones se debilitaron: la relación entre el uso de pronombres y la extroversión, entre las palabras sobre amistad y la lealtad, entre las palabras sobre el futuro y la edad. Otras sobrevivieron, como la relación entre las emociones negativas y el neuroticismo.
 
+<aside class="destacada" aria-hidden="true"><p>No hay engaño que denunciar. Solo hay menos persona en el texto.</p></aside>
+
 Dicho de forma simple: **la reescritura conservó lo que la gente quiso decir y borró una parte de lo que la gente reveló sin querer.** Separó las dos capas.
 
 Eso no convierte el mensaje en una mentira. La persona no ocultó nada; simplemente dejó de enviar información que nunca había decidido enviar. Por eso el fenómeno es tan difícil de ver. No hay engaño que denunciar. Solo hay menos persona en el texto.
@@ -71,11 +73,17 @@ Una vez cada minuto y medio. No es un accidente. Es el mecanismo. La psicolingü
 
 Piensa en algo tan simple como esto:
 
+<div class="dialogo">
+
 «Creo que no voy a poder ir».
 «¿No puedes o no quieres?».
 «No es que no quiera. Es que todavía no sé si me dan el día».
 
+</div>
+
 En tres frases, la segunda persona detectó una ambigüedad, la primera tuvo que decidir qué quería decir, y las dos terminaron sabiendo algo que el primer mensaje no contenía. Ninguna de las dos lo planeó. El malentendido produjo el entendimiento.
+
+<aside class="destacada" aria-hidden="true"><p>Un error torpe invita a preguntar. Un error fluido se lee como intención.</p></aside>
 
 Ahora pongamos una máquina en medio. En 2022, Samantha Robertson y Mark Díaz [estudiaron conversaciones](https://facctconference.org/static/pdfs_2022/facct22-3534638.pdf) entre personas que no compartían idioma y se comunicaban mediante traducción automática: 19 conversaciones en cuatro combinaciones, del inglés al español, al farsi, al tagalo y al igbo. Los participantes tenían muchas dificultades para distinguir un error de traducción de un malentendido con la otra persona. Uno dijo que no sabía si algo había sido el traductor o la persona que lo escribió. A otro, una pregunta aclaratoria mal traducida le sonó grosera, y concluyó que su interlocutor ya estaba cansado de hablar con él.
 
@@ -93,6 +101,8 @@ A eso se suman las señales que las plataformas inventaron para decirnos qué pa
 
 La plataforma registra un hecho técnico: el mensaje se abrió. Las personas lo convierten en una conclusión sobre otra persona: me está ignorando. Y los destinatarios, sabiendo eso, empiezan a actuar para la marca y no para la conversación.
 
+<aside class="destacada" aria-hidden="true"><p>Nunca habíamos tenido tanta evidencia de recepción ni tan poca evidencia de comprensión.</p></aside>
+
 Fíjate en lo que tienen en común todas estas señales. Todas confirman que el mensaje llegó. Ninguna confirma que se entendió. Y la conversación humana, como vimos, necesita la segunda cosa, no la primera. Nunca habíamos tenido tanta evidencia de recepción ni tan poca evidencia de comprensión.
 
 Mi hipótesis, y la marco como hipótesis porque no está medida, es que esa abundancia desplaza a la otra evidencia. Cuando sabemos con precisión que el otro leyó, preguntamos menos si entendió. El visto ocupa el lugar del «¿me explico?».
@@ -101,15 +111,15 @@ Mi hipótesis, y la marco como hipótesis porque no está medida, es que esa abu
 
 Hay una objeción seria a todo lo anterior, y conviene tomarla en serio porque es en parte correcta.
 
-**La capa involuntaria nunca fue justa.** Lo que nuestra forma de escribir revelaba no era solo carácter. Era clase social, escolaridad, origen, idioma materno. En 2010, Shiri Lev-Ari y Boaz Keysar [mostraron](https://news.uchicago.edu/story/foreign-accents-make-speakers-seem-less-truthful-listeners-research-shows) que la gente juzga menos verdaderas las mismas afirmaciones cuando las lee alguien con acento extranjero, incluso sabiendo que solo está leyendo un guion. Confundimos la dificultad de entender con falta de sinceridad. Si la torpeza era información, mucha de esa información servía para discriminar. Que una herramienta permita a alguien escribir en inglés sin que su gramática decida por él si lo contratan no es una pérdida. Es justicia.
+<strong class="entrada">La capa involuntaria nunca fue justa.</strong> Lo que nuestra forma de escribir revelaba no era solo carácter. Era clase social, escolaridad, origen, idioma materno. En 2010, Shiri Lev-Ari y Boaz Keysar [mostraron](https://news.uchicago.edu/story/foreign-accents-make-speakers-seem-less-truthful-listeners-research-shows) que la gente juzga menos verdaderas las mismas afirmaciones cuando las lee alguien con acento extranjero, incluso sabiendo que solo está leyendo un guion. Confundimos la dificultad de entender con falta de sinceridad. Si la torpeza era información, mucha de esa información servía para discriminar. Que una herramienta permita a alguien escribir en inglés sin que su gramática decida por él si lo contratan no es una pérdida. Es justicia.
 
 Coincido, con un matiz que da la propia evidencia. Inyoung Shin, Hyesun Choung y Mina Choi [estudiaron a 327 personas](https://escholarship.org/uc/item/0q91t81t), hablantes nativos y no nativos de inglés, revisando una carta de presentación con ayuda de un texto generado por IA. Entre quienes tenían poca confianza en su escritura, los no nativos incorporaron más contenido simple y los nativos más contenido avanzado. Su conclusión: la IA puede ayudar a grupos con menos habilidades en tareas concretas, pero las brechas sociolingüísticas siguen ahí. La herramienta no borra la desigualdad. La traslada a otro lugar.
 
-**Los intermediarios no son nuevos.** Bajo los portales de la Plaza de Santo Domingo, en la Ciudad de México, todavía trabajan [escribanos públicos](https://www.chilango.com/noticias/escribano-antiguo-oficio-de-santo-domingo-sobrevive-en-tiempos-de-ia/), los evangelistas, que desde el siglo XIX escriben cartas, trámites y, durante mucho tiempo, cartas de amor para quien no sabía o no podía escribirlas. Su gremio se registró en 1926. Cyrano de Bergerac le escribía a Roxane en nombre de otro. Las tarjetas de felicitación traen el poema impreso. Nadie pensó que eso destruyera la comunicación humana.
+<strong class="entrada">Los intermediarios no son nuevos.</strong> Bajo los portales de la Plaza de Santo Domingo, en la Ciudad de México, todavía trabajan [escribanos públicos](https://www.chilango.com/noticias/escribano-antiguo-oficio-de-santo-domingo-sobrevive-en-tiempos-de-ia/), los evangelistas, que desde el siglo XIX escriben cartas, trámites y, durante mucho tiempo, cartas de amor para quien no sabía o no podía escribirlas. Su gremio se registró en 1926. Cyrano de Bergerac le escribía a Roxane en nombre de otro. Las tarjetas de felicitación traen el poema impreso. Nadie pensó que eso destruyera la comunicación humana.
 
 Es verdad. Pero hay tres diferencias. Aquel intermediario era visible: quien recibía una carta escrita por un evangelista sabía, o podía suponer, que la había escrito un evangelista, y quien la encargaba tenía que caminar hasta la plaza y pagar. Era una excepción, no la configuración de fábrica del teclado. Y estaba en un solo extremo. Hoy el intermediario es invisible, gratuito, está activado por defecto y aparece en los dos lados de la conversación. Uno de esos escribanos lo resumió sin proponérselo: «Antes la gente se expresaba mejor en una carta; ahora ya mandan un WhatsApp y punto». El problema nunca fue que alguien ayudara a escribir. Fue no saber cuánto ayudó.
 
-**La mayoría de los mensajes no necesitan a la persona.** Una confirmación de cita, un reclamo a una aerolínea, un correo de trabajo. Ahí el mensaje es lo que importa, y Purcell muestra que la ayuda no reduce la confianza. De acuerdo. La pérdida se concentra donde la persona era el mensaje: el pésame, la disculpa, la declaración, la carta de recomendación, la carta de presentación donde un desconocido intenta adivinar cómo eres. La revisión de *Frontiers* encuentra justamente eso: el costo crece con la carga emocional del mensaje.
+<strong class="entrada">La mayoría de los mensajes no necesitan a la persona.</strong> Una confirmación de cita, un reclamo a una aerolínea, un correo de trabajo. Ahí el mensaje es lo que importa, y Purcell muestra que la ayuda no reduce la confianza. De acuerdo. La pérdida se concentra donde la persona era el mensaje: el pésame, la disculpa, la declaración, la carta de recomendación, la carta de presentación donde un desconocido intenta adivinar cómo eres. La revisión de *Frontiers* encuentra justamente eso: el costo crece con la carga emocional del mensaje.
 
 ## 7. La segunda capa también se está aplanando
 
@@ -125,11 +135,11 @@ Es un efecto pequeño y en un grupo particular. Pero indica la dirección. Si es
 
 Si esto es correcto, los próximos diez o veinte años van a redistribuir qué significa algo en un mensaje. Me atrevo a tres predicciones, que son eso, predicciones.
 
-**La fluidez va a dejar de decir algo.** Cuando un texto impecable cueste cero, escribir bien va a decir de una persona lo mismo que hoy dice tener buena ortografía en un correo con corrector: casi nada. Lo que va a decir algo es lo que la herramienta no puede aportar por ti: un detalle que solo tú conoces, una referencia a algo que vivieron juntos, una opinión que te cuesta sostener.
+<strong class="entrada">La fluidez va a dejar de decir algo.</strong> Cuando un texto impecable cueste cero, escribir bien va a decir de una persona lo mismo que hoy dice tener buena ortografía en un correo con corrector: casi nada. Lo que va a decir algo es lo que la herramienta no puede aportar por ti: un detalle que solo tú conoces, una referencia a algo que vivieron juntos, una opinión que te cuesta sostener.
 
-**El valor va a pasar del texto al intercambio.** Un mensaje aislado se puede pulir. Una conversación en tiempo real se pule mucho peor. Lo que va a revelar a alguien no es cómo escribe una vez, sino cómo responde la segunda pregunta. Las escuelas ya lo están descubriendo: una respuesta correcta no demuestra comprensión. En un experimento pequeño del MIT, todavía en preprint, quienes escribieron ensayos con un modelo de lenguaje [tuvieron dificultades para citar con exactitud su propio texto](https://arxiv.org/abs/2506.08872) y se sentían menos dueños de él. Si quien escribe puede no saber bien qué escribió, la única forma de saber qué piensa es preguntarle.
+<strong class="entrada">El valor va a pasar del texto al intercambio.</strong> Un mensaje aislado se puede pulir. Una conversación en tiempo real se pule mucho peor. Lo que va a revelar a alguien no es cómo escribe una vez, sino cómo responde la segunda pregunta. Las escuelas ya lo están descubriendo: una respuesta correcta no demuestra comprensión. En un experimento pequeño del MIT, todavía en preprint, quienes escribieron ensayos con un modelo de lenguaje [tuvieron dificultades para citar con exactitud su propio texto](https://arxiv.org/abs/2506.08872) y se sentían menos dueños de él. Si quien escribe puede no saber bien qué escribió, la única forma de saber qué piensa es preguntarle.
 
-**La prueba de entendimiento va a tener que hacerse explícita.** Durante milenios la hicimos sin darnos cuenta, una vez cada minuto y medio. Si las herramientas suavizan los malentendidos antes de que se noten y las plataformas sustituyen la comprensión por el visto, vamos a tener que volver a pedirla en voz alta: dime con tus palabras qué entendiste. Suena a maestro de primaria. Es probable que sea la frase más útil de la próxima década.
+<strong class="entrada">La prueba de entendimiento va a tener que hacerse explícita.</strong> Durante milenios la hicimos sin darnos cuenta, una vez cada minuto y medio. Si las herramientas suavizan los malentendidos antes de que se noten y las plataformas sustituyen la comprensión por el visto, vamos a tener que volver a pedirla en voz alta: dime con tus palabras qué entendiste. Suena a maestro de primaria. Es probable que sea la frase más útil de la próxima década.
 
 Ted Chiang escribió que es muy fácil lograr que ChatGPT produzca la frase «me alegra verte», y que lo único seguro es que [ChatGPT no se alegra de verte](https://longreads.com/2024/09/04/why-a-i-isnt-going-to-make-art/). Tiene razón, pero el caso que me preocupa es otro. Cuando un amigo te manda esa misma frase pulida por una máquina, probablemente sí se alegra de verte. El sentimiento no es falso. Lo que pasa es que la frase ya no lo demuestra. Y la plataforma te va a decir, al segundo, cuándo leyó tu respuesta. No te va a decir qué significó para él.
 

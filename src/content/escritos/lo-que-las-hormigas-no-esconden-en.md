@@ -44,6 +44,8 @@ What changed in those eighteen days? Not the number of ventilators. Not the scie
 
 That's the pattern, and it repeats everywhere: **we don't forbid the calculation. We forbid the sentence.** As long as the decision lives inside a protocol, a formula or a technical word, we accept it. The moment someone pronounces it for what it is, it seems monstrous to us and we take it back. And the practice goes on, under another name.
 
+<aside class="destacada" aria-hidden="true"><p>We don’t forbid the calculation. We forbid the sentence.</p></aside>
+
 ## 4. When there's no way to hide it
 
 Sometimes the decision doesn't fit into any euphemism. Someone has to go to war, and not everyone goes. Someone has to get off the boat.
@@ -51,6 +53,8 @@ Sometimes the decision doesn't fit into any euphemism. Someone has to go to war,
 On December 1, 1969, the United States needed to decide which young men would go to Vietnam. It could have done it with criteria: the healthiest, the ones without children, the ones least needed at home. It didn't. They put 366 blue capsules with birth dates in a glass container and pulled them out by hand. The first one said September 14. Those born on that day were the first to go.
 
 Seen from the ant's side, that's absurd. It's throwing information in the trash. But I think the lottery is one of the most human inventions we have. It's what we do when the lie is no longer enough to cover the decision: we hand the decision to something that knows nothing about us. The lottery says "we are not going to decide who is worth more than whom." It would rather be unfair by chance than fair by measurement.
+
+<aside class="destacada" aria-hidden="true"><p>It would rather be unfair by chance than fair by measurement.</p></aside>
 
 No ant has ever drawn lots for anything. It doesn't need to. We draw lots because the other option would be to admit that someone measured us.
 
@@ -73,6 +77,8 @@ One says: **all lives are worth the same.** It isn't true in the ant's sense, be
 The other says: **no one here decided anything.** That's the one to break. It's the lie of unsigned protocols, of technical words that let the decision go through without anyone having made it.
 
 If I had to sum up what I propose, it would be this: keep the shame and lose the hiding place. When we have to choose, let someone sign. When there's no fair way to choose, let us choose by chance and not by worth. And let it never seem normal to us.
+
+<aside class="destacada" aria-hidden="true"><p>Keep the shame and lose the hiding place.</p></aside>
 
 The ant that leaves the nest to die doesn't need anyone to lie to it, because it was never anyone. We do. Being someone, in the end, is that: living among people who know how to do the math, who sometimes have no choice but to do it, and who are still ashamed every time.
 

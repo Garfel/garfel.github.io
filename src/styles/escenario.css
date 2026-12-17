@@ -1,0 +1,181 @@
+/* ==========================================================================
+   Estilo «Escenario». Va encima de papel.css y cambia el carácter del sitio.
+   · La portada y Feel son un escenario a oscuras: lo que importa está a plena luz
+     y lo demás queda en penumbra. Letra Fraunces, fina.
+   · Think es la sala con las luces encendidas: claro, títulos en Fraunces.
+   · En la lista de Feel, junto a cada título está la silueta de sus primeras líneas
+     (sin palabras): una sola rayita es un texto breve, muchas es uno largo.
+   ========================================================================== */
+:root { --garamond: 'Fraunces Variable', 'Newsreader Variable', Georgia, serif; --penumbra: #4a463f; }
+
+:root[data-lado='neutral'], html.oscuro[data-lado='neutral'],
+:root[data-lado='feel'], html.oscuro[data-lado='feel'] {
+  --fondo: #0d0c0b; --texto: #c9c1b4; --fuerte: #eee7dc; --suave: #8e877c; --linea: #26231f;
+  --acento: #eee7dc; --seleccion: #eee7dc2e;
+}
+:root[data-lado='think'], html.oscuro[data-lado='think'] {
+  --fondo: #1b1a18; --texto: #cdc6ba; --fuerte: #efe9df; --suave: #8b857b; --linea: #2c2a26;
+  --acento: #efe9df; --seleccion: #efe9df2e;
+}
+.velo[data-hacia='feel'], html.oscuro .velo[data-hacia='feel'] { background: #0d0c0b; }
+.velo[data-hacia='think'], html.oscuro .velo[data-hacia='think'] { background: #1b1a18; }
+
+/* Todo el sitio vive de noche: Think es la sala en penumbra, Feel el escenario a oscuras. */
+.tema { display: none; }
+.cabecera .lados .ir-feel { font: italic 300 1.08rem var(--garamond); }
+[data-lado='feel'] .cabecera .inicio { color: var(--suave); }
+[data-lado='feel'] .cabecera .lados a[aria-current] { color: var(--fuerte); }
+
+/* --------------------------------------------------------------------------
+   Portada
+   -------------------------------------------------------------------------- */
+.portada { max-width: 40rem; padding: 1.6rem 2rem 3.2rem; }
+.portada-centro { justify-content: center; }
+.marca-grande { width: 4.6rem; color: var(--fuerte); margin: 0 0 3.4rem; }
+.portada .bio { font: 300 clamp(1.62rem, 6.6vw, 2.15rem)/1.3 var(--garamond); letter-spacing: -.012em; color: var(--fuerte); max-width: 29rem; }
+html.oscuro .portada .bio { color: var(--fuerte); }
+.portada .bio-eco { font: italic 300 clamp(1.12rem, 4.4vw, 1.35rem)/1.45 var(--garamond); color: var(--suave); margin: 1.3rem 0 0; max-width: 26rem; text-wrap: pretty; }
+.portada .puertas { display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; max-width: 26rem; }
+.portada .puertas a {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .55rem 0 .7rem;
+  border: 0 !important; border-bottom: 1px solid #2a2723 !important; background: none !important; text-decoration: none;
+  font: 300 clamp(2.6rem, 11.5vw, 3.6rem)/1.06 var(--garamond); letter-spacing: -.02em; color: #cfc7ba !important;
+  transition: color .5s, opacity .5s, border-color .5s; -webkit-tap-highlight-color: transparent;
+}
+.portada .puertas a + a { margin-top: .5rem; }
+.portada .puertas .ir-feel { font-style: italic; }
+.portada .puertas a::after {
+  content: '→'; font: 300 1.35rem var(--garamond); font-style: normal; color: var(--fuerte) !important;
+  opacity: .45; transition: opacity .4s, transform .4s;
+}
+.portada .puertas a:hover, .portada .puertas a:focus-visible, .portada .puertas a:active { color: var(--fuerte) !important; border-bottom-color: #4d4840 !important; }
+.portada .puertas a:hover::after, .portada .puertas a:focus-visible::after, .portada .puertas a:active::after { opacity: 1; transform: translateX(.35rem); }
+@media (hover: hover) { .portada .puertas:has(a:hover) a:not(:hover) { opacity: .35; } }
+@media (prefers-reduced-motion: no-preference) {
+  .portada .bio, .portada .bio-eco, .portada .puertas { animation: encender 1.6s cubic-bezier(.2,.6,.2,1) both; }
+  .portada .bio { animation-delay: .9s; } .portada .bio-eco { animation-delay: 1.45s; } .portada .puertas { animation-delay: 1.9s; }
+  @keyframes encender { from { opacity: 0; transform: translateY(.5rem); } }
+  /* Cuando ya están a la vista, las flechas avanzan una vez, como diciendo «por aquí». */
+  .portada .puertas a::after { animation: invitar 1.4s 3.3s ease-in-out both; }
+  .portada .puertas .ir-feel::after { animation-delay: 3.55s; }
+  @keyframes invitar { 40% { opacity: 1; transform: translateX(.45rem); } }
+}
+
+/* --------------------------------------------------------------------------
+   Think: la sala con la luz encendida
+   -------------------------------------------------------------------------- */
+.lista-think { gap: 0; border-bottom: 1px solid var(--linea); }
+.lista-think a, html.oscuro .lista-think a {
+  background: none; border: 0; border-top: 1px solid var(--linea); border-radius: 0; box-shadow: none;
+  padding: 1.7rem 2.6rem 1.8rem 0; gap: .6rem; transition: opacity .45s;
+}
+.lista-think a::after { right: .2rem; bottom: auto; top: 50%; font: 300 1.4rem var(--garamond); opacity: 0; transform: translate(-.4rem, -50%); transition: opacity .35s, transform .35s; }
+.lista-think .titulo { font: 400 clamp(1.75rem, 6.6vw, 2.35rem)/1.08 var(--garamond); letter-spacing: -.022em; }
+.lista-think .resumen { font: italic 300 1.1rem/1.5 var(--garamond); opacity: 1; color: var(--suave); }
+.lista-think a:hover, .lista-think a:focus-visible { transform: none; box-shadow: none; border-color: var(--linea); }
+.lista-think a:hover::after, .lista-think a:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+@media (hover: hover) { .lista-think:has(a:hover) li:not(:has(a:hover)) a { opacity: .32; } }
+
+[data-lado='think'] .escrito-cabecera h1 { font: 400 clamp(2.3rem, 8.4vw, 3.3rem)/1.04 var(--garamond); letter-spacing: -.03em; }
+[data-lado='think'] .escrito-cabecera .subtitulo { font: italic 300 1.28rem/1.5 var(--garamond); color: var(--suave); opacity: 1; }
+[data-lado='think'] .prosa h2 { font: 500 clamp(1.55rem, 5.4vw, 1.9rem)/1.15 var(--garamond); letter-spacing: -.02em; }
+[data-lado='think'] .prosa > p:first-of-type { font-family: var(--garamond); font-weight: 300; font-size: 1.38em; line-height: 1.5; }
+.prosa .destacada p { font: italic 300 clamp(1.65rem, 6.2vw, 2.2rem)/1.22 var(--garamond); letter-spacing: -.015em; }
+.prosa .destacada::before { height: 1px; width: 4rem; }
+
+/* --------------------------------------------------------------------------
+   Feel: el escenario
+   -------------------------------------------------------------------------- */
+[data-lado='feel'] main { --ancho: 33rem; }
+.lista-feel { display: block; }
+.lista-feel li { transition: opacity .5s; }
+.lista-feel a, .lista-feel a:hover, .lista-feel a:focus-visible {
+  display: grid; grid-template-columns: minmax(0, 1fr) 2.4rem; align-items: center; gap: 1.5rem;
+  padding: 1.15rem 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none;
+}
+/* Entre un escrito y otro, una línea que apenas se ve y se desvanece en los extremos. */
+.lista-feel li { position: relative; }
+.lista-feel li + li::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, #2b2824 12%, #2b2824 88%, transparent);
+}
+.lista-feel a::after { content: none; }
+.lista-feel .titulo, .lista-feel a:hover .titulo { font: 300 clamp(1.4rem, 5.4vw, 1.65rem)/1.2 var(--garamond); letter-spacing: -.01em; color: var(--fuerte); padding: 0; }
+.silueta { display: flex; flex-direction: column; gap: 3px; color: var(--fuerte); opacity: .55; transition: opacity .5s; }
+.silueta i { display: block; height: 2px; width: var(--w, 100%); border-radius: 1px; background: currentColor; }
+.silueta i.vacia { background: none; }
+.lista-feel a:hover .silueta, .lista-feel a:focus-visible .silueta { opacity: 1; }
+@media (hover: hover) {
+  .lista-feel:has(a:hover) li:not(:has(a:hover)), .lista-feel:has(a:focus-visible) li:not(:has(a:focus-visible)) { opacity: .26; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes acomodar { from { opacity: 0; transform: translateY(6px); } }
+  @supports (animation-timeline: view()) {
+    .lista-feel a { animation: entrar-a-escena linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    @keyframes entrar-a-escena { from { opacity: .12; } }
+  }
+}
+
+[data-lado='feel'] .escrito-cabecera h1 { font: 300 clamp(2.35rem, 8.6vw, 3.2rem)/1.06 var(--garamond); letter-spacing: -.025em; }
+[data-lado='feel'] .escrito-cabecera::after { background: var(--suave); width: 2rem; }
+[data-lado='feel'] .prosa { font: 340 1.2rem/1.78 var(--garamond); color: var(--texto); }
+@media (max-width: 40rem) { [data-lado='feel'] .prosa { font-size: 1.14rem; } }
+[data-lado='feel'] .prosa strong { font-weight: 500; color: var(--fuerte); }
+/* Al bajar, cada estrofa sale de la penumbra. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .feel-contenido .prosa > * { animation: entrar-a-escena linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  }
+}
+
+/* Al final de cada escrito: el anterior, el índice y el siguiente, por su título. */
+.hojas { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 1.2rem; font: italic 300 1rem var(--garamond); }
+.hojas a[rel] { display: grid; gap: .3rem; font-style: normal; font-variant: normal; letter-spacing: 0; }
+.hojas a[rel=next] { text-align: right; }
+.hojas a small { font: italic 300 .88rem var(--garamond); color: var(--suave); }
+.hojas a span { font: 300 1.05rem/1.3 var(--garamond); color: var(--texto); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color .3s; }
+.hojas a:hover span, .hojas a:focus-visible span, .hojas a:hover, .hojas a:focus-visible { color: var(--fuerte); }
+.hojas .indice-feel { padding-top: 1.35rem; }
+
+/* La puerta de Feel. */
+.candado input { font: 300 1.4rem var(--garamond); }
+
+/* --------------------------------------------------------------------------
+   Transiciones: cambios de escena
+   · Hacia Feel: la sala se apaga y el escenario se enciende poco a poco.
+   · Hacia Think: se abre la luz desde donde tocaste (lo de antes, en papel.css).
+   · Entre escritos de Feel: el texto se va a la oscuridad y el siguiente entra de lado.
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   Tamaño de letra elegido por quien lee (ver Letra.astro)
+   -------------------------------------------------------------------------- */
+.letra-boton {
+  justify-self: end; background: none; border: 0; padding: .35rem .2rem; margin: -.35rem -.2rem; cursor: pointer;
+  font: 300 1.05rem/1 var(--garamond); letter-spacing: .02em; color: var(--suave); transition: color .3s;
+}
+.letra-boton:hover, .letra-boton[aria-expanded='true'] { color: var(--fuerte); }
+.letra-panel {
+  position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40;
+  width: min(23rem, calc(100% - 2rem)); padding: 1rem 1.2rem .9rem; border-radius: .9rem;
+  background: color-mix(in srgb, var(--fondo) 96%, #fff 4%); box-shadow: 0 10px 30px -12px #000c;
+  border: 1px solid var(--linea); color: var(--texto); font-family: var(--garamond);
+  opacity: 0; transform: translate(-50%, .8rem); transition: opacity .35s, transform .35s;
+}
+.letra-panel.abierto { opacity: 1; transform: translate(-50%, 0); }
+.letra-pista { margin: 0 0 .7rem; font: italic 300 .98rem/1.35 var(--garamond); color: var(--suave); }
+.letra-fila { display: flex; align-items: center; gap: .8rem; }
+.letra-a { font-weight: 300; color: var(--suave); line-height: 1; }
+.letra-a.chica { font-size: .85rem; } .letra-a.grande { font-size: 1.45rem; }
+.letra-barra { flex: 1; appearance: none; -webkit-appearance: none; height: 1.6rem; background: none; cursor: pointer; }
+.letra-barra::-webkit-slider-runnable-track { height: 1px; background: var(--suave); }
+.letra-barra::-moz-range-track { height: 1px; background: var(--suave); }
+.letra-barra::-webkit-slider-thumb { -webkit-appearance: none; width: 1.05rem; height: 1.05rem; margin-top: -.5rem; border-radius: 50%; background: var(--fuerte); }
+.letra-barra::-moz-range-thumb { width: 1.05rem; height: 1.05rem; border: 0; border-radius: 50%; background: var(--fuerte); }
+.letra-botones { display: flex; justify-content: flex-end; gap: 1.2rem; margin-top: .55rem; }
+.letra-botones button { background: none; border: 0; padding: .3rem 0; cursor: pointer; font: 300 1rem var(--garamond); color: var(--suave); }
+.letra-botones .letra-listo { color: var(--fuerte); }
+.letra-botones button:hover { color: var(--fuerte); }
+@media print { .letra-panel, .letra-boton { display: none; } }
+
+.velo { transition-duration: .26s; }

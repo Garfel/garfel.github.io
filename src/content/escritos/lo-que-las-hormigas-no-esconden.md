@@ -42,6 +42,8 @@ Dieciocho días después salió una versión nueva. La edad ya no servía para d
 
 Ese es el patrón, y se repite en todos lados: **no prohibimos el cálculo. Prohibimos la frase.** Mientras la decisión viva dentro de un protocolo, de una fórmula o de una palabra técnica, la aceptamos. En cuanto alguien la pronuncia como lo que es, nos parece monstruosa y la retiramos. Y la práctica sigue, con otro nombre.
 
+<aside class="destacada" aria-hidden="true"><p>No prohibimos el cálculo. Prohibimos la frase.</p></aside>
+
 ## 4. Cuando no hay forma de esconderlo
 
 A veces la decisión no cabe en ningún eufemismo. Alguien tiene que ir a la guerra, y no van todos. Alguien tiene que bajarse del bote.
@@ -49,6 +51,8 @@ A veces la decisión no cabe en ningún eufemismo. Alguien tiene que ir a la gue
 El 1 de diciembre de 1969, Estados Unidos necesitaba decidir qué jóvenes irían a Vietnam. Podía haberlo hecho con criterio: los más sanos, los que no tenían hijos, los que menos falta hacían en casa. No lo hizo. Metieron 366 cápsulas azules con fechas de nacimiento en un recipiente de vidrio y las fueron sacando a mano. La primera decía 14 de septiembre. Los que habían nacido ese día fueron los primeros.
 
 Visto desde la hormiga, eso es absurdo. Es tirar información a la basura. Pero yo creo que el sorteo es uno de los inventos más humanos que tenemos. Es lo que hacemos cuando la mentira ya no alcanza para tapar la decisión: le pasamos la decisión a algo que no sabe nada de nosotros. El sorteo dice «no vamos a decidir quién vale más que quién». Prefiere ser injusto por azar antes que justo por medición.
+
+<aside class="destacada" aria-hidden="true"><p>Prefiere ser injusto por azar antes que justo por medición.</p></aside>
 
 Ninguna hormiga ha sorteado nada nunca. No lo necesita. Nosotros sorteamos porque la otra opción sería admitir que alguien nos midió.
 
@@ -71,6 +75,8 @@ Una dice: **todas las vidas valen lo mismo.** No es verdad en el sentido de la h
 La otra dice: **aquí nadie decidió nada.** Esa es la que hay que romper. Es la de los protocolos sin firma, la de las palabras técnicas que dejan que la decisión pase sin que nadie la haya tomado.
 
 Si tuviera que resumir lo que propongo, sería esto: quedarnos con la vergüenza y perder el escondite. Que cuando haya que elegir, alguien firme. Que cuando no haya forma justa de elegir, elijamos por azar y no por valor. Y que nunca nos parezca normal.
+
+<aside class="destacada" aria-hidden="true"><p>Quedarnos con la vergüenza y perder el escondite.</p></aside>
 
 La hormiga que sale del nido a morir no necesita que nadie le mienta, porque nunca fue nadie. Nosotros sí. Ser alguien, al final, es eso: vivir entre gente que sabe hacer la cuenta, que a veces no tiene más remedio que hacerla, y que aun así se avergüenza cada vez.
 

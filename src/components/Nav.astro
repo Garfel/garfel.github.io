@@ -1,16 +1,15 @@
 ---
 import Marca from './Marca.astro';
-import Tema from './Tema.astro';
 import { ruta, LADOS, type Lado } from '../utils';
 interface Props { lado?: Lado }
 const { lado } = Astro.props;
 ---
 <header class="cabecera">
-  <a class="inicio" href={ruta()} aria-label="Mariano Garfel, home"><Marca /></a>
+  <a class="inicio" href={ruta()} aria-label="Home"><Marca /></a>
   <nav class="lados" aria-label="Sides">
     {(['think', 'feel'] as const).map((l) => (
       <a href={ruta(`${l}/`)} class={`ir-${l}`} aria-current={lado === l ? 'page' : undefined} data-cruzar={lado !== l ? l : undefined}>{LADOS[l].nombre}</a>
     ))}
   </nav>
-  <Tema />
+  <button type="button" class="letra-boton" data-letra aria-expanded="false" title="Text size" aria-label="Text size">Aa</button>
 </header>

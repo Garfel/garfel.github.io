@@ -1,17 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 import Marca from '../components/Marca.astro';
-import Tema from '../components/Tema.astro';
 import { SITIO } from '../sitio';
 import { ruta } from '../utils';
+// La presentación en dos tiempos: la primera frase a plena luz, la segunda más tenue.
+const [frase, ...resto] = SITIO.presentacion.split(/(?<=\.)\s+/);
 ---
 <Base portada>
   <div class="portada">
-    <div class="portada-arriba"><Tema /></div>
+    <div class="portada-arriba"><button type="button" class="letra-boton" data-letra aria-expanded="false" title="Text size" aria-label="Text size">Aa</button></div>
     <div class="portada-centro">
       <Marca clase="marca-grande" />
-      <h1>{SITIO.nombre}</h1>
-      <p class="bio">{SITIO.presentacion}</p>
+      <h1 class="sr">{SITIO.nombre}</h1>
+      <p class="bio">{frase}</p>
+      {resto.length > 0 && <p class="bio-eco">{resto.join(' ')}</p>}
     </div>
     <nav class="puertas" aria-label="Sides">
       <a class="ir-think" href={ruta('think/')} data-cruzar="think">Think</a>

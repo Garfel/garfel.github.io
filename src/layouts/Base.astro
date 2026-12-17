@@ -5,9 +5,24 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/eb-garamond';
 import '@fontsource-variable/eb-garamond/wght-italic.css';
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
 import '../styles/global.css';
 import '../styles/papel.css';
+import '../styles/escenario.css';
+import '../styles/opciones.css';
 import Nav from '../components/Nav.astro';
+import Letra from '../components/Letra.astro';
+import Ajustes from '../components/Ajustes.astro';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/instrument-sans';
+import '@fontsource/ibm-plex-serif/300.css';
+import '@fontsource/ibm-plex-serif/300-italic.css';
+import '@fontsource/ibm-plex-serif/400.css';
+import '@fontsource/ibm-plex-serif/400-italic.css';
+import '@fontsource/ibm-plex-serif/500.css';
+import '@fontsource/ibm-plex-mono/400.css';
 import Pie from '../components/Pie.astro';
 import { SITIO } from '../sitio';
 import { ruta, type Lado } from '../utils';
@@ -25,11 +40,13 @@ interface Props {
 const { titulo, descripcion = SITIO.descripcion, tipo = 'website', idioma = SITIO.idioma, alternas = [], lado, portada = false, privado = false } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : SITIO.nombre;
 const canonica = new URL(Astro.url.pathname, Astro.site);
-const colores = { think: ['#f8f8f6', '#111110'], feel: ['#1c1916', '#141210'] } as const;
-const [claro, oscuro] = lado ? colores[lado] : ['#f5f3ef', '#131312'];
+// Solo en la vista previa: un panel para comparar tipografías, transiciones y estilos de lectura.
+const vista = process.env.VISTA === '1';
+const colores = { think: ['#1b1a18', '#1b1a18'], feel: ['#0d0c0b', '#0d0c0b'] } as const;
+const [claro, oscuro] = lado ? colores[lado] : ['#0d0c0b', '#0d0c0b'];
 ---
 <!doctype html>
-<html lang="en" data-lado={lado ?? 'neutral'}>
+<html lang="en" data-lado={lado ?? 'neutral'} data-vista={vista ? '1' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -51,6 +68,10 @@ const [claro, oscuro] = lado ? colores[lado] : ['#f5f3ef', '#131312'];
     <script is:inline>
       (() => {
         const raiz = document.documentElement;
+        try { const l = localStorage.getItem('letra'); if (l) raiz.style.setProperty('--letra', l); } catch {}
+        // Opciones de diseño (en el sitio final queda fija la que se elija).
+        const opciones = { fuente: 'fraunces', transicion: 'niebla', lectura: 'tinta' };
+        for (const k in opciones) { let v = null; if (raiz.dataset.vista) try { v = localStorage.getItem('opc-' + k); } catch {} raiz.dataset[k] = v || opciones[k]; }
         let t = null;
         try { t = localStorage.getItem('tema'); } catch {}
         raiz.classList.toggle('oscuro', t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches);
@@ -59,6 +80,22 @@ const [claro, oscuro] = lado ? colores[lado] : ['#f5f3ef', '#131312'];
           if (sessionStorage.getItem('firma')) raiz.classList.add('firmado'); else sessionStorage.setItem('firma', '1');
           if (sessionStorage.getItem('cruce')) { raiz.classList.add('llegando'); sessionStorage.removeItem('cruce'); }
         } catch {}
+        // Transiciones entre páginas (Safari 18.2+, Chrome 126+). Al cruzar de un lado al otro,
+        // el otro lado se abre como un círculo de luz desde donde se tocó.
+        if ('onpagereveal' in window) {
+          raiz.classList.add('vt');
+          addEventListener('pagereveal', (e) => {
+            let c = null;
+            try { c = JSON.parse(sessionStorage.getItem('vt-cruce')); sessionStorage.removeItem('vt-cruce'); } catch {}
+            if (!e.viewTransition) return;
+            if (c) {
+              raiz.dataset.vt = 'cruce';
+              raiz.style.setProperty('--vx', c[0] + 'px');
+              raiz.style.setProperty('--vy', c[1] + 'px');
+            }
+            e.viewTransition.finished.finally(() => { delete raiz.dataset.vt; });
+          });
+        }
       })();
     </script>
   </head>
@@ -68,6 +105,8 @@ const [claro, oscuro] = lado ? colores[lado] : ['#f5f3ef', '#131312'];
       <slot />
     </main>
     {!portada && <Pie />}
+    <Letra />
+    {vista && <Ajustes />}
     <div class="velo" aria-hidden="true"></div>
     <script is:inline>
       {
@@ -82,14 +121,19 @@ const [claro, oscuro] = lado ? colores[lado] : ['#f5f3ef', '#131312'];
         document.addEventListener('click', (ev) => {
           const a = ev.target.closest('a[data-cruzar]');
           if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+          if (raiz.classList.contains('vt')) {
+            raiz.dataset.vt = 'cruce';
+            try { sessionStorage.setItem('vt-cruce', JSON.stringify([Math.round(ev.clientX), Math.round(ev.clientY)])); } catch {}
+            return;
+          }
           try { sessionStorage.setItem('cruce', '1'); } catch {}
           if (quieto) return;
           ev.preventDefault();
           velo.dataset.hacia = a.dataset.cruzar;
           velo.classList.add('activo');
-          setTimeout(() => { location.href = a.href; }, 380);
+          setTimeout(() => { location.href = a.href; }, 260);
         });
-        addEventListener('pageshow', (e) => { if (e.persisted) velo.classList.remove('activo'); });
+        addEventListener('pageshow', (e) => { if (e.persisted) { velo.classList.remove('activo'); delete raiz.dataset.vt; } });
       }
     </script>
   </body>
