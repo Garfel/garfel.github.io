@@ -39,7 +39,7 @@ const todos = fs.readdirSync(path.join(privado, 'escritos')).filter((f) => f.end
   const texto = fs.readFileSync(path.join(privado, 'escritos', f), 'utf8');
   const d = parse(texto.split(/^---\s*$/m)[1]);
   return { id: f.replace(/\.md$/, ''), ...d, date: new Date(d.date), cuerpo: texto.split(/^---\s*$/m).slice(2).join('---') };
-}).filter((e) => !e.borrador).sort((a, b) => b.date - a.date);
+}).filter((e) => !e.borrador).sort((a, b) => (a.orden ?? Infinity) - (b.orden ?? Infinity) || b.date - a.date);
 const ids = new Set(todos.map((e) => e.id));
 const sal = cripto.getRandomValues(new Uint8Array(16));
 const nombreImagen = (archivo) => cripto.subtle.digest('SHA-256', new TextEncoder().encode(Buffer.from(sal).toString('hex') + archivo)).then((h) => Buffer.from(h).toString('hex').slice(0, 20));

@@ -24,6 +24,8 @@ const escritos = defineCollection({
     // Imagen original (dentro de public/), p. ej. una publicación de Tumblr hecha como imagen
     imagen: z.string().optional(),
     imagenTamano: z.tuple([z.number(), z.number()]).optional(),
+    // Feel: los que llevan número van primero, en ese orden; los demás después, del más nuevo al más viejo
+    orden: z.number().optional(),
   }),
 });
 
