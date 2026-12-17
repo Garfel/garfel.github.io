@@ -9,7 +9,7 @@ const escritos = (await escritosEnLista()).filter((e) => lado(e) === 'think');
     {escritos.map((e) => (
       <li>
         <a href={ruta(`escritos/${e.id}/`)}>
-          <span class="meta">{fecha(e.data.date)} · {minutos(e.body)} min read</span>
+          <span class="meta">{minutos(e.body)} min read</span>
           <span class="titulo" lang={e.data.idioma}>{e.data.title}</span>
           {e.data.description && <span class="resumen" lang={e.data.idioma}>{e.data.description}</span>}
         </a>

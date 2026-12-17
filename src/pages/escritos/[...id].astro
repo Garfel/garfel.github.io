@@ -33,7 +33,7 @@ const secciones = headings.filter((h) => h.depth === 2);
   <div class="progreso" aria-hidden="true"></div>
   <header class="escrito-cabecera">
     <p class="meta">
-      <time datetime={escrito.data.date.toISOString()}>{fecha(escrito.data.date)}</time>{lado === 'think' && ` · ${minutos(escrito.body)} min read`}
+      {lado === 'think' && `${minutos(escrito.body)} min read`}
     </p>
     <h1 lang={idioma}>{escrito.data.title}</h1>
     {escrito.data.description && <p class="subtitulo" lang={idioma}>{escrito.data.description}</p>}
