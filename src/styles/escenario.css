@@ -179,3 +179,30 @@ html.oscuro .portada .bio { color: var(--fuerte); }
 @media print { .letra-panel, .letra-boton { display: none; } }
 
 .velo { transition-duration: .26s; }
+
+/* --- Idioma de lectura ----------------------------------------------------------
+   Primera visita: antes de la firma se elige el idioma. Mientras tanto la portada espera. */
+html.elegir-idioma .portada, html.elegir-idioma .portada * { animation-play-state: paused !important; }
+.idioma-paso {
+  position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center;
+  padding: 2rem; background: var(--fondo); transition: opacity .5s ease;
+}
+.idioma-paso[hidden] { display: none; }
+.idioma-paso.saliendo { opacity: 0; pointer-events: none; }
+.idioma-caja { max-width: 24rem; text-align: center; }
+.idioma-opciones { display: flex; align-items: baseline; justify-content: center; gap: 1.1rem; margin-bottom: 2.4rem; color: var(--suave); }
+.idioma-opciones button {
+  background: none; border: 0; padding: .3rem .2rem; cursor: pointer; color: var(--texto);
+  font: 300 clamp(1.7rem, 7vw, 2.2rem)/1.1 var(--garamond); letter-spacing: -.01em;
+  border-bottom: 1px solid transparent; transition: color .25s, border-color .25s;
+}
+.idioma-opciones button:hover, .idioma-opciones button:focus-visible { color: var(--fuerte); border-bottom-color: var(--linea); outline: none; }
+.idioma-aviso { font: italic 300 .95rem/1.5 var(--garamond); color: var(--suave); margin: .5rem auto 0; max-width: 21rem; text-wrap: pretty; }
+.idioma-aviso + .idioma-aviso { opacity: .75; }
+@media (prefers-reduced-motion: no-preference) {
+  .idioma-caja { animation: encender 1.2s .2s cubic-bezier(.2,.6,.2,1) both; }
+}
+
+/* Listas: cada texto se muestra en el idioma elegido cuando tiene versión. */
+html:not([data-idioma]) [data-v].v-otra { display: none; }
+html[data-idioma='es'] [data-v='en'], html[data-idioma='en'] [data-v='es'] { display: none; }

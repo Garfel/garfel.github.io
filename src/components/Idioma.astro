@@ -1,0 +1,47 @@
+---
+// Idioma de lectura. En la primera visita a la portada es lo primero que se elige;
+// después se recuerda y cada lista y cada texto se abre en ese idioma cuando hay versión.
+interface Props { portada?: boolean }
+const { portada = false } = Astro.props;
+---
+{portada && (
+  <div class="idioma-paso" role="dialog" aria-modal="true" aria-label="Language" hidden>
+    <div class="idioma-caja">
+      <div class="idioma-opciones">
+        <button type="button" data-elegir="es" lang="es">Español</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" data-elegir="en" lang="en">English</button>
+      </div>
+      <p class="idioma-aviso" lang="es">Algunos textos están en su idioma original y otros traducidos. La traducción puede no ser exacta.</p>
+      <p class="idioma-aviso" lang="en">Some texts are in their original language and others are translated. Translations may not be exact.</p>
+    </div>
+  </div>
+)}
+<script is:inline>
+  {
+    const raiz = document.documentElement;
+    const guardar = (v) => { raiz.dataset.idioma = v; try { localStorage.setItem('idioma', v); } catch {} };
+    // Cambiar de idioma en un texto también cambia la preferencia.
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[hreflang]');
+      if (a && (a.hreflang === 'es' || a.hreflang === 'en')) guardar(a.hreflang);
+    });
+    const paso = document.querySelector('.idioma-paso');
+    if (paso && raiz.classList.contains('elegir-idioma')) {
+      paso.hidden = false;
+      paso.querySelector('button').focus({ preventScroll: true });
+      paso.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-elegir]');
+        if (!b) return;
+        guardar(b.dataset.elegir);
+        paso.classList.add('saliendo');
+        const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(() => {
+          paso.hidden = true;
+          raiz.classList.remove('elegir-idioma');
+          dispatchEvent(new Event('idioma-elegido'));
+        }, quieto ? 0 : 520);
+      });
+    }
+  }
+</script>

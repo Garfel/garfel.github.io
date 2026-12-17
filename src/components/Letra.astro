@@ -39,7 +39,9 @@
     if (!guardada) {
       const portada = !!document.querySelector('.portada');
       const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(() => { if (!guardada && panel.hidden) abrir(); }, quieto ? 400 : portada ? 2600 : 1200);
+      const empezar = () => setTimeout(() => { if (!guardada && panel.hidden) abrir(); }, quieto ? 400 : portada ? 2600 : 1200);
+      // Si primero hay que elegir el idioma, el tamaño viene después de la firma.
+      if (raiz.classList.contains('elegir-idioma')) addEventListener('idioma-elegido', empezar, { once: true }); else empezar();
     }
   }
 </script>

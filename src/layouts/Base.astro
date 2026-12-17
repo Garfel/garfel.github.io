@@ -14,6 +14,7 @@ import '../styles/opciones.css';
 import Nav from '../components/Nav.astro';
 import Letra from '../components/Letra.astro';
 import Ajustes from '../components/Ajustes.astro';
+import Idioma from '../components/Idioma.astro';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/instrument-sans';
@@ -46,7 +47,7 @@ const colores = { think: ['#1b1a18', '#1b1a18'], feel: ['#0d0c0b', '#0d0c0b'] } 
 const [claro, oscuro] = lado ? colores[lado] : ['#0d0c0b', '#0d0c0b'];
 ---
 <!doctype html>
-<html lang="en" data-lado={lado ?? 'neutral'} data-vista={vista ? '1' : undefined}>
+<html lang="en" data-lado={lado ?? 'neutral'} data-vista={vista ? '1' : undefined} data-portada={portada ? '1' : undefined} data-pagina-idioma={idioma}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -69,6 +70,17 @@ const [claro, oscuro] = lado ? colores[lado] : ['#0d0c0b', '#0d0c0b'];
       (() => {
         const raiz = document.documentElement;
         try { const l = localStorage.getItem('letra'); if (l) raiz.style.setProperty('--letra', l); } catch {}
+        // Idioma de lectura: si el texto tiene versión en el idioma elegido, se abre esa.
+        let idioma = null;
+        try { idioma = localStorage.getItem('idioma'); } catch {}
+        if (idioma === 'es' || idioma === 'en') {
+          raiz.dataset.idioma = idioma;
+          const alt = document.querySelector('link[rel="alternate"][hreflang="' + idioma + '"]');
+          if (alt && raiz.dataset.paginaIdioma !== idioma) {
+            const u = new URL(alt.href);
+            if (u.pathname !== location.pathname) { location.replace(u.pathname + location.hash); return; }
+          }
+        } else if (raiz.dataset.portada) raiz.classList.add('elegir-idioma');
         // Opciones de diseño (en el sitio final queda fija la que se elija).
         const opciones = { fuente: 'fraunces', transicion: 'niebla', lectura: 'tinta' };
         for (const k in opciones) { let v = null; if (raiz.dataset.vista) try { v = localStorage.getItem('opc-' + k); } catch {} raiz.dataset[k] = v || opciones[k]; }
@@ -105,6 +117,7 @@ const [claro, oscuro] = lado ? colores[lado] : ['#0d0c0b', '#0d0c0b'];
       <slot />
     </main>
     {!portada && <Pie />}
+    <Idioma portada={portada} />
     <Letra />
     {vista && <Ajustes />}
     <div class="velo" aria-hidden="true"></div>

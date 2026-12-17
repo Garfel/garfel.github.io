@@ -57,7 +57,23 @@ import Base from '../../layouts/Base.astro';
       const pintar = async () => {
         const id = decodeURIComponent(location.hash.slice(1));
         const pieza = id && datos.piezas[id];
+        // Si hay versión en el idioma elegido, se abre esa.
+        const pref = document.documentElement.dataset.idioma;
+        const versionDe = (x) => {
+          const p = pref && datos.piezas[x];
+          const m = p && p.html.match(new RegExp('href="#([^"]+)" hreflang="' + pref + '"'));
+          return m && datos.piezas[m[1]] ? m[1] : null;
+        };
+        const otra = pieza && versionDe(id);
+        if (otra) { history.replaceState(null, '', '#' + otra); return pintar(); }
         caja.innerHTML = pieza ? pieza.html : datos.lista;
+        if (pref) caja.querySelectorAll('.lista-feel a[href^="#"], .hojas a[rel]').forEach((a) => {
+          const v = versionDe(decodeURIComponent(a.getAttribute('href').slice(1)));
+          if (!v) return;
+          a.setAttribute('href', '#' + v);
+          const t = a.querySelector('.titulo, span[lang]');
+          if (t) { t.textContent = datos.piezas[v].titulo; t.lang = pref; }
+        });
         // Las hojas de la lista se acomodan solas solo la primera vez que se abre.
         caja.classList.toggle('acomodar', !pieza && !listaVista);
         if (!pieza) listaVista = true;

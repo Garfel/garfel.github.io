@@ -1,19 +1,35 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { escritosEnLista, lado, ruta, minutos } from '../../utils';
+import { escritosEnLista, escritosPublicados, lado, ruta, minutos } from '../../utils';
+const todos = await escritosPublicados();
+const porId = new Map(todos.map((e) => [e.id, e]));
 const escritos = (await escritosEnLista()).filter((e) => lado(e) === 'think');
 ---
 <Base titulo="Think" lado="think">
   <h1 class="sr">Think</h1>
   <ul class="lista-think">
-    {escritos.map((e) => (
-      <li>
-        <a href={ruta(`escritos/${e.id}/`)}>
-          <span class="meta">{minutos(e.body)} min read</span>
-          <span class="titulo" lang={e.data.idioma}>{e.data.title}</span>
-          {e.data.description && <span class="resumen" lang={e.data.idioma}>{e.data.description}</span>}
-        </a>
-      </li>
-    ))}
+    {escritos.map((e) => {
+      const otro = e.data.traduccion ? porId.get(e.data.traduccion) : undefined;
+      const versiones = otro ? [e, otro] : [e];
+      return (
+        <li>
+          <a href={ruta(`escritos/${e.id}/`)} data-alt-href={otro && ruta(`escritos/${otro.id}/`)} data-alt-idioma={otro?.data.idioma}>
+            <span class="meta">{minutos(e.body)} min read</span>
+            {versiones.map((v, i) => (
+              <span class:list={['titulo', otro && (i === 0 ? 'v-orig' : 'v-otra')]} data-v={otro && v.data.idioma} lang={v.data.idioma}>{v.data.title}</span>
+            ))}
+            {versiones.map((v, i) => v.data.description && (
+              <span class:list={['resumen', otro && (i === 0 ? 'v-orig' : 'v-otra')]} data-v={otro && v.data.idioma} lang={v.data.idioma}>{v.data.description}</span>
+            ))}
+          </a>
+        </li>
+      );
+    })}
   </ul>
+  <script is:inline>
+    {
+      const pref = document.documentElement.dataset.idioma;
+      if (pref) document.querySelectorAll('.lista-think a[data-alt-href]').forEach((a) => { if (a.dataset.altIdioma === pref) a.href = a.dataset.altHref; });
+    }
+  </script>
 </Base>
