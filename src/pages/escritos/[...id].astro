@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { escritosPublicados, etiquetaIdioma, fecha, minutos, ruta } from '../../utils';
+import { escritosPublicados, fecha, minutos, ruta, lado as ladoDe, LADOS } from '../../utils';
 
 export async function getStaticPaths() {
   const escritos = await escritosPublicados();
@@ -17,6 +17,7 @@ const idioma = escrito.data.idioma;
 const en = idioma === 'en';
 const forma = escrito.data.forma;
 const imagen = escrito.data.imagen;
+const lado = ladoDe(escrito);
 const auto = escrito.data.traduccionAuto;
 const otroAuto = otro?.data.traduccionAuto;
 const alternas = otro
@@ -25,42 +26,39 @@ const alternas = otro
       { idioma: otro.data.idioma, href: ruta(`escritos/${otro.id}/`) },
     ]
   : [];
-const lectura = en ? 'min read' : 'min de lectura';
 const { Content, headings } = await render(escrito);
 const secciones = headings.filter((h) => h.depth === 2);
 ---
-<Base titulo={escrito.data.title} descripcion={escrito.data.description} tipo="article" idioma={idioma} alternas={alternas}>
+<Base titulo={escrito.data.title} descripcion={escrito.data.description} tipo="article" idioma={idioma} alternas={alternas} lado={lado}>
   <div class="progreso" aria-hidden="true"></div>
   <header class="escrito-cabecera">
-    <h1>{escrito.data.title}</h1>
-    {escrito.data.description && <p class="subtitulo">{escrito.data.description}</p>}
     <p class="meta">
-      <time datetime={escrito.data.date.toISOString()}>{fecha(escrito.data.date, idioma)}</time>{forma === 'ensayo' && ` · ${minutos(escrito.body)} ${lectura}`}
+      <time datetime={escrito.data.date.toISOString()}>{fecha(escrito.data.date)}</time>{lado === 'think' && ` · ${minutos(escrito.body)} min read`}
     </p>
+    <h1 lang={idioma}>{escrito.data.title}</h1>
+    {escrito.data.description && <p class="subtitulo" lang={idioma}>{escrito.data.description}</p>}
     {otro && (
-      <nav class="idiomas-cambio" aria-label={en ? 'Language' : 'Idioma'}>
+      <nav class="idiomas-cambio" aria-label="Language">
         {[escrito, otro]
           .sort((a, b) => (a.data.idioma === 'es' ? -1 : 1) - (b.data.idioma === 'es' ? -1 : 1))
           .map((v) =>
             v.id === escrito.id ? (
-              <span aria-current="true" lang={v.data.idioma}>{etiquetaIdioma[v.data.idioma]}{v.data.traduccionAuto && <small class="auto"> · auto</small>}</span>
+              <span aria-current="true" title={v.data.idioma === 'es' ? 'Español' : 'English'}>{v.data.idioma.toUpperCase()}</span>
             ) : (
-              <a href={ruta(`escritos/${v.id}/`)} hreflang={v.data.idioma} lang={v.data.idioma}>{etiquetaIdioma[v.data.idioma]}{v.data.traduccionAuto && <small class="auto"> · auto</small>}</a>
+              <a href={ruta(`escritos/${v.id}/`)} hreflang={v.data.idioma} title={v.data.idioma === 'es' ? 'Español' : 'English'}>{v.data.idioma.toUpperCase()}</a>
             )
           )}
       </nav>
     )}
     {auto && otro && (
       <p class="aviso-traduccion" role="note">
-        {en
-          ? <>Automatic translation from the Spanish original. It may not be 100% faithful. <a href={ruta(`escritos/${otro.id}/`)} hreflang="es">Read the original</a>.</>
-          : <>Traducción automática del original en inglés. Puede no ser 100 % fiel. <a href={ruta(`escritos/${otro.id}/`)} hreflang="en">Leer el original</a>.</>}
+        Automatic translation from the {otro.data.idioma === 'es' ? 'Spanish' : 'English'} original. It may not be fully faithful. <a href={ruta(`escritos/${otro.id}/`)} hreflang={otro.data.idioma}>Read the original</a>.
       </p>
     )}
   </header>
   {secciones.length > 2 && (
     <details class="indice">
-      <summary>{en ? 'Contents' : 'Índice'}</summary>
+      <summary>Contents</summary>
       <ol>
         {secciones.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
       </ol>
@@ -69,17 +67,17 @@ const secciones = headings.filter((h) => h.depth === 2);
   {imagen && (
     <figure class="original">
       <a href={ruta(imagen)} target="_blank" rel="noopener">
-        <img src={ruta(imagen)} alt={en ? (auto ? 'The original post, in Spanish, as an image' : 'The original post, as an image') : `La publicación original de «${escrito.data.title}», como imagen`} width={escrito.data.imagenTamano?.[0]} height={escrito.data.imagenTamano?.[1]} loading="lazy" decoding="async" />
+        <img src={ruta(imagen)} alt={`The original post of «${escrito.data.title}», as an image`} width={escrito.data.imagenTamano?.[0]} height={escrito.data.imagenTamano?.[1]} loading="lazy" decoding="async" />
       </a>
-      <figcaption>{en ? (auto ? 'As I first posted it, in Spanish · tap to see it full size' : 'As I first posted it · tap to see it full size') : 'Así lo publiqué la primera vez · tócala para verla completa'}</figcaption>
+      <figcaption>As I first posted it{auto ? ', in Spanish' : ''} · tap to see it full size</figcaption>
     </figure>
   )}
-  <article class:list={['prosa', `forma-${forma}`]}>
+  <article class:list={['prosa', `forma-${forma}`]} lang={idioma}>
     <Content />
   </article>
   <footer class="cierre">
-    <a href={ruta('escritos/')}>{en ? '← All writings' : '← Todos los escritos'}</a>
-    <button type="button" id="compartir" data-hecho={en ? 'Link copied' : 'Enlace copiado'}>{en ? 'Share' : 'Compartir'}</button>
+    <a href={ruta(`${lado}/`)}>← {LADOS[lado].nombre}</a>
+    <button type="button" id="compartir" data-hecho="Link copied">Share</button>
   </footer>
 </Base>
 
@@ -113,7 +111,7 @@ const secciones = headings.filter((h) => h.depth === 2);
       a.href = `#${h.id}`;
       a.className = 'ancla';
       a.textContent = '#';
-      a.setAttribute('aria-label', 'Enlace a esta sección');
+      a.setAttribute('aria-label', 'Link to this section');
       h.append(a);
     });
 

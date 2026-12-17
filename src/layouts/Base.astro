@@ -2,11 +2,15 @@
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/eb-garamond';
+import '@fontsource-variable/eb-garamond/wght-italic.css';
 import '../styles/global.css';
+import '../styles/papel.css';
 import Nav from '../components/Nav.astro';
 import Pie from '../components/Pie.astro';
 import { SITIO } from '../sitio';
-import { ruta } from '../utils';
+import { ruta, type Lado } from '../utils';
 
 interface Props {
   titulo?: string;
@@ -14,21 +18,26 @@ interface Props {
   tipo?: 'website' | 'article';
   idioma?: string;
   alternas?: { idioma: string; href: string }[];
+  lado?: Lado;
+  portada?: boolean;
+  privado?: boolean;
 }
-const { titulo, descripcion = SITIO.descripcion, tipo = 'website', idioma = SITIO.idioma, alternas = [] } = Astro.props;
-const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : `${SITIO.nombre} · ${SITIO.subtitulo}`;
+const { titulo, descripcion = SITIO.descripcion, tipo = 'website', idioma = SITIO.idioma, alternas = [], lado, portada = false, privado = false } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : SITIO.nombre;
 const canonica = new URL(Astro.url.pathname, Astro.site);
+const colores = { think: ['#f8f8f6', '#111110'], feel: ['#1c1916', '#141210'] } as const;
+const [claro, oscuro] = lado ? colores[lado] : ['#f5f3ef', '#131312'];
 ---
 <!doctype html>
-<html lang={idioma}>
+<html lang="en" data-lado={lado ?? 'neutral'}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{tituloCompleto}</title>
+    {privado && <meta name="robots" content="noindex, nofollow" />}
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica} />
     <link rel="icon" type="image/svg+xml" href={ruta('favicon.svg')} />
-    <link rel="alternate" type="application/rss+xml" title={SITIO.nombre} href={ruta('rss.xml')} />
     <meta property="og:type" content={tipo} />
     <meta property="og:title" content={titulo || SITIO.nombre} />
     <meta property="og:description" content={descripcion} />
@@ -37,28 +46,51 @@ const canonica = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:locale" content={idioma} />
     {alternas.map((a) => <link rel="alternate" hreflang={a.idioma} href={new URL(a.href, Astro.site)} />)}
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={claro} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={oscuro} media="(prefers-color-scheme: dark)" />
     <script is:inline>
       (() => {
+        const raiz = document.documentElement;
         let t = null;
         try { t = localStorage.getItem('tema'); } catch {}
-        const oscuro = t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('oscuro', oscuro);
+        raiz.classList.toggle('oscuro', t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches);
+        try {
+          // La firma se dibuja la primera vez de cada visita; después ya está ahí.
+          if (sessionStorage.getItem('firma')) raiz.classList.add('firmado'); else sessionStorage.setItem('firma', '1');
+          if (sessionStorage.getItem('cruce')) { raiz.classList.add('llegando'); sessionStorage.removeItem('cruce'); }
+        } catch {}
       })();
     </script>
   </head>
   <body>
-    <Nav />
+    {!portada && <Nav lado={lado} />}
     <main>
       <slot />
     </main>
-    <Pie />
+    {!portada && <Pie />}
+    <div class="velo" aria-hidden="true"></div>
     <script is:inline>
-      document.getElementById('tema')?.addEventListener('click', () => {
-        const oscuro = document.documentElement.classList.toggle('oscuro');
-        try { localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro'); } catch {}
-      });
+      {
+        const raiz = document.documentElement;
+        document.querySelectorAll('[data-tema]').forEach((b) => b.addEventListener('click', () => {
+          const oscuro = raiz.classList.toggle('oscuro');
+          try { localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro'); } catch {}
+        }));
+        // Al cruzar de un lado al otro, la página se funde con el color del otro lado.
+        const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const velo = document.querySelector('.velo');
+        document.addEventListener('click', (ev) => {
+          const a = ev.target.closest('a[data-cruzar]');
+          if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+          try { sessionStorage.setItem('cruce', '1'); } catch {}
+          if (quieto) return;
+          ev.preventDefault();
+          velo.dataset.hacia = a.dataset.cruzar;
+          velo.classList.add('activo');
+          setTimeout(() => { location.href = a.href; }, 380);
+        });
+        addEventListener('pageshow', (e) => { if (e.persisted) velo.classList.remove('activo'); });
+      }
     </script>
   </body>
 </html>

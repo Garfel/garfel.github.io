@@ -18,6 +18,9 @@ const escritos = defineCollection({
     // true: la traducción la hizo una máquina, no el autor (se muestra un aviso)
     traduccionAuto: z.boolean().optional(),
     origen: z.string().optional(),
+    // think: ensayos e investigación · feel: poemas y reflexiones.
+    // Si no se pone, lo que vino de Tumblr va a «feel» y lo demás a «think».
+    lado: z.enum(['think', 'feel']).optional(),
     // Imagen original (dentro de public/), p. ej. una publicación de Tumblr hecha como imagen
     imagen: z.string().optional(),
     imagenTamano: z.tuple([z.number(), z.number()]).optional(),

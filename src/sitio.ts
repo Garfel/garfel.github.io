@@ -1,9 +1,8 @@
 // Datos del blog. Cambia estos textos cuando quieras.
 export const SITIO = {
   nombre: 'Mariano Garfel',
-  subtitulo: 'Olvidado en un cajón',
-  descripcion: 'Poemas, ensayos y cosas que se quedaron en un cajón.',
+  descripcion: 'Essays and poems by Mariano Garfel.',
   presentacion:
-    'Un ser humano cualquiera, intentando entender este mundo con lo poco que sé y lo mucho que siento. Escribo para darle forma a lo que no sé decir en voz alta. Aquí guardo lo que alguna vez quedó olvidado en un cajón.',
-  idioma: 'es',
+    'An ordinary human being, trying to understand this world with the little I know and the much I feel. I write to give shape to what I can’t say out loud.',
+  idioma: 'en',
 };

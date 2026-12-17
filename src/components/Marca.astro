@@ -1,6 +1,8 @@
 ---
-// La marca del blog: una "m" de un solo trazo.
+// La firma del blog: M y G en un solo trazo. Se dibuja sola (ver papel.css).
+interface Props { clase?: string }
+const { clase = '' } = Astro.props;
 ---
-<svg class="marca" viewBox="0 0 64 64" aria-hidden="true">
-  <path d="M10 46c3-8 5-18 6-24 1 8 0 18 1 24 4-12 8-22 12-24 2 8 0 18 2 24 4-12 9-22 13-24 1 6-1 16 1 22 1 3 4 3 7 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<svg class:list={['marca', clase]} viewBox="0 0 100 64" aria-hidden="true">
+  <path pathLength="1" d="M8 46c3-8 5-18 6-24 1 8 0 18 1 24 4-12 8-22 12-24 2 8 0 18 2 24 4-12 9-22 13-24 1 6-1 16 1 22C44 50 60 30 70 18C78 9 92 12 92 20C88 14 72 14 66 26C60 38 64 48 74 48C84 48 90 42 90 34L80 34" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

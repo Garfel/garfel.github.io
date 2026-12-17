@@ -55,3 +55,11 @@ Todo está al principio de `src/styles/global.css`.
 npm install
 npm run dev
 ```
+
+## El lado Feel es privado
+
+Los escritos de Feel no están en este repositorio. Viven en una carpeta privada y aquí solo
+quedan cifrados, en `public/feel/`. La página `/feel/` pide la contraseña y los abre en el navegador.
+Para agregar o cambiar un escrito de Feel hay que volver a cifrarlos con `scripts/cerrar-feel.mjs`
+(las instrucciones están al principio de ese archivo). Lo que se agrega en `src/content/escritos/`
+aparece en Think, a la vista de todos.

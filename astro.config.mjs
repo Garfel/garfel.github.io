@@ -13,5 +13,5 @@ export default defineConfig({
   site: process.env.SITE_URL || (dueño ? `https://${dueño}.github.io` : 'http://localhost:4321'),
   base: process.env.BASE_PATH || (repo && !esSitioDeUsuario ? `/${repo}` : '/'),
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (pagina) => !/\/feel\/?$/.test(pagina) })],
 });

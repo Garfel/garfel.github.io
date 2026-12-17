@@ -57,9 +57,9 @@ a { color: inherit; }
 }
 .cabecera nav a:hover, .cabecera nav button:hover, .cabecera nav a[aria-current] { opacity: 1; }
 .cabecera nav svg { width: 1.2rem; height: 1.2rem; }
-#tema .luna { display: none; }
-html.oscuro #tema .sol { display: none; }
-html.oscuro #tema .luna { display: inline; }
+[data-tema] .luna { display: none; }
+html.oscuro [data-tema] .sol { display: none; }
+html.oscuro [data-tema] .luna { display: inline; }
 
 /* Pie */
 .pie {

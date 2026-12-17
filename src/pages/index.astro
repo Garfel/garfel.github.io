@@ -1,19 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import ListaEscritos from '../components/ListaEscritos.astro';
+import Marca from '../components/Marca.astro';
+import Tema from '../components/Tema.astro';
 import { SITIO } from '../sitio';
-import { escritosEnLista, ruta } from '../utils';
-const escritos = await escritosEnLista();
+import { ruta } from '../utils';
 ---
-<Base>
-  <section class="presentacion">
-    <h1>{SITIO.nombre}</h1>
-    <p class="lema">{SITIO.subtitulo}</p>
-    <p>{SITIO.presentacion}</p>
-  </section>
-  <h2 class="seccion-titulo">
-    <span>Últimos escritos</span>
-    {escritos.length > 5 && <a href={ruta('escritos/')}>Ver todos →</a>}
-  </h2>
-  <ListaEscritos escritos={escritos.slice(0, 5)} />
+<Base portada>
+  <div class="portada">
+    <div class="portada-arriba"><Tema /></div>
+    <div class="portada-centro">
+      <Marca clase="marca-grande" />
+      <h1>{SITIO.nombre}</h1>
+      <p class="bio">{SITIO.presentacion}</p>
+    </div>
+    <nav class="puertas" aria-label="Sides">
+      <a class="ir-think" href={ruta('think/')} data-cruzar="think">Think</a>
+      <a class="ir-feel" href={ruta('feel/')} data-cruzar="feel">Feel</a>
+    </nav>
+  </div>
 </Base>

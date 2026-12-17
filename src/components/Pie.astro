@@ -1,9 +1,7 @@
 ---
 import { SITIO } from '../sitio';
-import { ruta } from '../utils';
 const año = new Date().getFullYear();
 ---
 <footer class="pie">
   <span>© {año} {SITIO.nombre}</span>
-  <a href={ruta('rss.xml')}>RSS</a>
 </footer>

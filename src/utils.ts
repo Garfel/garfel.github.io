@@ -24,10 +24,11 @@ export async function escritosEnLista(): Promise<Escrito[]> {
 
 export const etiquetaIdioma = { es: 'Español', en: 'English' } as const;
 
-const opciones = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } as const;
-const fmtCorto = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-export const fecha = (d: Date, idioma = 'es') => new Intl.DateTimeFormat(idioma, opciones).format(d);
-export const fechaCorta = (d: Date) => fmtCorto.format(d).replace('.', '');
+// La interfaz del blog está en inglés: las fechas también.
+const fmtLargo = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fmtCorto = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+export const fecha = (d: Date) => fmtLargo.format(d);
+export const fechaCorta = (d: Date) => fmtCorto.format(d);
 
 // Minutos de lectura, a unas 220 palabras por minuto.
 export const minutos = (texto = '') => {
@@ -36,4 +37,25 @@ export const minutos = (texto = '') => {
     .split(/\s+/)
     .filter(Boolean).length;
   return Math.max(1, Math.round(palabras / 220));
+};
+
+// Los dos lados del blog. Lo que viene de Tumblr va a Feel; el resto, a Think.
+// Un escrito puede elegir su lado con `lado: think` o `lado: feel`.
+export type Lado = 'think' | 'feel';
+export const lado = (e: Escrito): Lado => e.data.lado ?? (e.data.origen ? 'feel' : 'think');
+export const LADOS = { think: { nombre: 'Think' }, feel: { nombre: 'Feel' } } as const;
+
+// Primer verso o primera frase, sin marcas de Markdown.
+export const primeraLinea = (texto = '') => {
+  const l = texto.split('\n').map((x) => x.trim()).find((x) => x && !x.startsWith('#')) ?? '';
+  const limpia = l.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`>]/g, '').replace(/\\/g, '');
+  return limpia.length > 110 ? limpia.slice(0, 107).replace(/\s+\S*$/, '') + '…' : limpia;
+};
+
+// Cuántas secciones (##) y cuántas fuentes citadas tiene un ensayo.
+export const anatomia = (texto = '') => {
+  const secciones = (texto.match(/^## /gm) || []).length;
+  const tras = texto.split(/^### (?:Estudios citados|Studies cited|Fuentes|Sources)\s*$/m)[1] || '';
+  const fuentes = (tras.match(/^- /gm) || []).length;
+  return { secciones, fuentes };
 };

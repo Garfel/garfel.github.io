@@ -1,0 +1,101 @@
+---
+// Feel es privado. Aquí no hay ningún escrito: solo un candado.
+// Los textos viajan cifrados en public/feel/ (los prepara scripts/cerrar-feel.mjs)
+// y se abren en el navegador de quien sepa la contraseña.
+import Base from '../../layouts/Base.astro';
+import { ruta } from '../../utils';
+---
+<Base titulo="Feel" lado="feel" privado>
+  <div id="feel" data-datos={ruta('feel/datos.json')} data-imagenes={ruta('feel/i/')}>
+    <form class="candado" autocomplete="off">
+      <h1 class="sr">Feel</h1>
+      <label class="sr" for="clave">Password</label>
+      <div class="candado-fila">
+        <input id="clave" name="clave" type="password" placeholder="Password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required />
+        <button type="submit" aria-label="Open">→</button>
+      </div>
+      <p class="candado-error" role="alert" hidden>That’s not it.</p>
+    </form>
+    <div class="feel-contenido" hidden></div>
+  </div>
+  <script is:inline>
+    {
+      const raiz = document.getElementById('feel');
+      const form = raiz.querySelector('.candado');
+      const error = raiz.querySelector('.candado-error');
+      const caja = raiz.querySelector('.feel-contenido');
+      const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+      const deB64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
+      let datos = null, llave = null, sobre = null;
+      const urls = new Map();
+
+      const leerSobre = async () => sobre ??= await (await fetch(raiz.dataset.datos, { cache: 'no-cache' })).json();
+      const derivar = async (clave) => {
+        const s = await leerSobre();
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave.normalize('NFC').trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(s.sal), iterations: s.it }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+      };
+      const abrir = async (k) => {
+        const s = await leerSobre();
+        const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(s.iv) }, k, b64(s.datos));
+        datos = JSON.parse(new TextDecoder().decode(claro));
+        llave = k;
+      };
+      const imagen = async (nombre) => {
+        if (!urls.has(nombre)) {
+          urls.set(nombre, (async () => {
+            const b = new Uint8Array(await (await fetch(raiz.dataset.imagenes + nombre + '.bin')).arrayBuffer());
+            const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, llave, b.slice(12));
+            return URL.createObjectURL(new Blob([claro], { type: 'image/jpeg' }));
+          })());
+        }
+        return urls.get(nombre);
+      };
+      const pintar = async () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const pieza = id && datos.piezas[id];
+        caja.innerHTML = pieza ? pieza.html : datos.lista;
+        document.title = (pieza ? pieza.titulo + ' · ' : 'Feel · ') + 'Mariano Garfel';
+        if (!pieza) document.title = 'Feel · Mariano Garfel';
+        caja.querySelectorAll('[data-cifrada]').forEach(async (el) => {
+          const u = await imagen(el.dataset.cifrada);
+          if (el.tagName === 'IMG') el.src = u; else el.href = u;
+        });
+        scrollTo(0, 0);
+      };
+      const mostrar = async () => {
+        form.hidden = true;
+        caja.hidden = false;
+        await pintar();
+      };
+      addEventListener('hashchange', () => datos && pintar());
+
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        error.hidden = true;
+        const campo = form.clave;
+        try {
+          const k = await derivar(campo.value);
+          await abrir(k);
+          try { sessionStorage.setItem('feel-llave', deB64(await crypto.subtle.exportKey('raw', k))); } catch {}
+          campo.value = '';
+          await mostrar();
+        } catch {
+          error.hidden = false;
+          campo.select();
+        }
+      });
+
+      (async () => {
+        let guardada = null;
+        try { guardada = sessionStorage.getItem('feel-llave'); } catch {}
+        if (!guardada) return;
+        try {
+          const k = await crypto.subtle.importKey('raw', b64(guardada), 'AES-GCM', false, ['decrypt']);
+          await abrir(k);
+          await mostrar();
+        } catch { try { sessionStorage.removeItem('feel-llave'); } catch {} }
+      })();
+    }
+  </script>
+</Base>
