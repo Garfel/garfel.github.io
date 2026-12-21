@@ -682,3 +682,5 @@ a.vb:hover { transform: scale(1.12); }
 .barra-sonido .on { display: none; }
 html.con-sonido .barra-sonido .on { display: block; }
 html.con-sonido .barra-sonido .off { display: none; }
+.glifo .i-w { stroke: var(--papel); }
+.glifo-grabado .i-t { stroke-width: 1.7; }
