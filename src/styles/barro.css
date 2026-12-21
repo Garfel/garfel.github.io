@@ -965,3 +965,6 @@ html[data-vol='0'] .barra-sonido .onda1, html[data-vol='0'] .barra-sonido .onda2
 /* El fondo: la capa fija va en z-index 0 (con z-index negativo Safari a veces no la dibuja
    cuando la página no se desplaza). Su dibujo se pone en Base.astro con la dirección escrita. */
 .fondo { z-index: 0; transform: translateZ(0); pointer-events: none; }
+
+/* --- El genio: mientras la ventana sale o se escurre, sin sombra (el recorte la cortaría) ---- */
+.ventana.en-genio { box-shadow: none !important; will-change: transform, clip-path; }

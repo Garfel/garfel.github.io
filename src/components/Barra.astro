@@ -29,13 +29,13 @@ const menu = [
       <div class="panelito" id="panel-volumen" role="dialog" aria-label="Sound" hidden>
         <p class="panelito-titulo">Sound</p>
         <div class="volumen-fila">
-          <button type="button" class="volumen-mudo" data-mudo aria-pressed="true" title="Mute" aria-label="Mute">
+          <button type="button" class="volumen-mudo" data-mudo aria-pressed="false" title="Mute" aria-label="Mute">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 9.5l5 5M22 9.5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           </button>
           <input class="volumen-barra" type="range" min="0" max="100" step="1" value="0" aria-label="Volume" data-volumen />
           <span class="volumen-num" aria-hidden="true">0</span>
         </div>
-        <p class="panelito-nota">Soft clicks when windows open and close. Off unless you turn them up.</p>
+        <p class="panelito-nota">Soft clicks when windows open and close, and the cat purrs. Turn them down or off here.</p>
       </div>
       <button type="button" class="barra-boton barra-ajustes" data-abre="ajustes" aria-expanded="false" aria-controls="panel-ajustes" title="Settings" aria-label="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>

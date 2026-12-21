@@ -80,12 +80,26 @@ const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto
             if (u.pathname !== location.pathname) { location.replace(u.pathname + location.hash); return; }
           }
         }
-        // Sonidos muy suaves, hechos aquí mismo, sin archivos. Apagados (volumen 0) hasta que alguien suba la bocina.
-        let vol = 0;
-        try { vol = Math.min(1, Math.max(0, +(localStorage.getItem('volumen') || 0))); } catch {}
+        // Sonidos muy suaves, hechos aquí mismo, sin archivos. Prendidos por defecto a volumen suave;
+        // quien los baje o los quite en la bocina, así se le quedan («volumen-v2» solo se guarda al moverla).
+        const SUAVE = 0.45;
+        let vol = SUAVE;
+        try { const g = localStorage.getItem('volumen-v2'); if (g !== null) vol = Math.min(1, Math.max(0, +g)); } catch {}
         window.barroVolumen = vol;
         raiz.classList.toggle('con-sonido', vol > 0);
         let ctx = null;
+        // Los navegadores (Safari en el iPhone sobre todo) solo dejan sonar después de un toque:
+        // con el primero (el sello del pase, o cualquier clic) se despierta el audio con un sonido mudo.
+        const despertar = () => {
+          try {
+            ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+            if (ctx.state !== 'running') ctx.resume();
+            const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();
+            s.buffer = b; s.connect(ctx.destination); s.start(0);
+          } catch {}
+          if (ctx && ctx.state === 'running') ['pointerdown', 'touchend', 'keydown', 'click'].forEach((e) => removeEventListener(e, despertar, true));
+        };
+        ['pointerdown', 'touchend', 'keydown', 'click'].forEach((e) => addEventListener(e, despertar, true));
         window.barroSonido = (tipo) => {
           const v = window.barroVolumen * 1.6;
           if (!v) return;

@@ -285,12 +285,79 @@
     const s = Math.max(0.06, Math.min(0.3, ((d && d.width) || 48) / r.width));
     return `translate(${Math.round(ox - cx)}px, ${Math.round(oy - cy)}px) scale(${s.toFixed(3)})`;
   };
+  // El «genio»: la ventana sale del icono o del dock estirándose como tela por un embudo, y de
+  // regreso se escurre hacia él. Se arma con una forma de muchos puntos (clip-path) que se abre
+  // fila por fila, más un estirón de la ventana entera desde el punto de origen.
+  const conGenio = !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'polygon(0px 0px, 1px 0px, 0px 1px)'));
+  const lisa = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const genio = (v, desde, abrirla, duracion) => {
+    const r = v.getBoundingClientRect();
+    const w = r.width, h = r.height;
+    if (!w || !h) return null;
+    const d = desde instanceof Element ? desde.getBoundingClientRect() : null;
+    const ox = d ? d.left + d.width / 2 : r.left + w / 2;
+    const oy = d ? d.top + d.height / 2 : innerHeight;
+    const tam = d ? Math.max(24, Math.min(d.width, d.height)) : 48;
+    const lx = ox - r.left, ly = oy - r.top;
+    const vertical = Math.abs(ly - h / 2) / h >= Math.abs(lx - w / 2) / w;
+    const largo = vertical ? w : h;              // el ancho que se aprieta
+    const c = Math.min(largo, Math.max(0, vertical ? lx : ly));
+    const lejos = vertical ? (ly > h / 2 ? 0 : 1) : (lx > w / 2 ? 0 : 1); // qué orilla sale primero
+    const fmin = Math.max(0.04, Math.min(0.35, tam / largo));
+    const FILAS = 14, CUADROS = 22;
+    const cuadros = [];
+    for (let k = 0; k <= CUADROS; k++) {
+      const t = k / CUADROS;
+      // abrir: arranca rápido y se asienta; minimizar: se acelera hacia el dock.
+      const p = abrirla ? 1 - Math.pow(1 - t, 2.6) : 1 - lisa(0, 1, t) * (0.65 + 0.35 * t);
+      const ida = [], vuelta = [];
+      for (let i = 0; i <= FILAS; i++) {
+        const y = i / FILAS;
+        const cerca = Math.abs(y - lejos);       // 0 en la orilla lejana, 1 junto al icono
+        const q = lisa(0, 1, p * 1.75 - cerca * 0.75);
+        const f = lerp(fmin, 1, q);
+        const a = (c * (1 - f)).toFixed(1), b = (c + (largo - c) * f).toFixed(1);
+        const pos = (y * (vertical ? h : w)).toFixed(1);
+        if (vertical) { ida.push(`${a}px ${pos}px`); vuelta.unshift(`${b}px ${pos}px`); }
+        else { ida.push(`${pos}px ${a}px`); vuelta.unshift(`${pos}px ${b}px`); }
+      }
+      // A lo largo: la orilla lejana sale primero y la cercana se queda pegada al icono un rato;
+      // a lo ancho se abre después. Todo con origen en la esquina, para mover las dos orillas a mano.
+      const H = vertical ? h : w, s0 = vertical ? ly : lx;
+      const yf = lejos * H, yn = (1 - lejos) * H;
+      const far = lerp(s0, yf, lisa(0, 0.7, p)), near = lerp(s0, yn, lisa(0.3, 1, p));
+      const esc = Math.max(0.002, (near - far) / (yn - yf)), tras = far - esc * yf;
+      const eb = lerp(Math.min(1, fmin * 1.4), 1, lisa(0.12, 1, p));
+      const t0 = vertical ? lx : ly, tr2 = t0 * (1 - eb);
+      const tf = vertical
+        ? `translate(${tr2.toFixed(1)}px, ${tras.toFixed(1)}px) scale(${eb.toFixed(4)}, ${esc.toFixed(4)})`
+        : `translate(${tras.toFixed(1)}px, ${tr2.toFixed(1)}px) scale(${esc.toFixed(4)}, ${eb.toFixed(4)})`;
+      cuadros.push({
+        offset: t,
+        transform: tf,
+        clipPath: `polygon(${ida.concat(vuelta).join(', ')})`,
+        opacity: lisa(0, 0.22, p).toFixed(3),
+      });
+    }
+    v.style.transformOrigin = '0 0';
+    v.classList.add('en-genio');
+    const an = v.animate(cuadros, { duration: duracion, easing: 'linear', fill: abrirla ? 'none' : 'forwards' });
+    const limpiar = () => { v.style.transformOrigin = ''; v.classList.remove('en-genio'); };
+    an.finished.then(abrirla ? limpiar : () => {}, limpiar);
+    an.limpiar = limpiar;
+    return an;
+  };
+  // Con «reducir movimiento» activado: solo aparece o se desvanece, sin viajar.
+  const desvanecer = (v, entra, duracion = 160) => v.animate?.([{ opacity: entra ? 0 : 1 }, { opacity: entra ? 1 : 0 }], { duration: duracion, easing: 'ease-out', fill: entra ? 'none' : 'forwards' });
   const animarAbrir = (v, desde) => {
-    if (quieto || !v.animate) return;
+    if (!v.animate) return;
+    if (quieto) return desvanecer(v, true);
+    if (conGenio && genio(v, desde, true, 520)) return;
     v.animate([
-      { transform: viaje(v, desde), opacity: 0, filter: 'blur(2px)' },
+      { transform: viaje(v, desde), opacity: 0 },
       { opacity: 1, offset: 0.35 },
-      { transform: 'none', opacity: 1, filter: 'blur(0)' },
+      { transform: 'none', opacity: 1 },
     ], { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)' });
   };
 
@@ -321,7 +388,7 @@
     let u = new URL(href, location.href);
     let url = u.pathname;
     const ya = deUrl(url);
-    if (ya) { if (ya.classList.contains('minimizada')) restaurar(ya); else { enfocar(ya); if (animar && !quieto) ya.animate?.([{ transform: 'scale(.985)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); } return ya; }
+    if (ya) { if (ya.classList.contains('minimizada')) restaurar(ya); else { enfocar(ya); if (animar && !quieto) ya.animate?.([{ transform: 'scale(.97)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); } return ya; }
     raiz.classList.add('cargando');
     let carga;
     try {
@@ -377,8 +444,10 @@
       if (f) enfocar(f, false);
       if (historia) ponerUrl('replace'); else { document.title = (frente() && frente().dataset.doc) || tituloInicio; marcarDock(); guardarSesion(); }
     };
-    if (quieto || !v.animate) return quitar();
-    v.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.94)', opacity: 0, filter: 'blur(2px)' }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished.then(quitar, quitar);
+    if (!v.animate) return quitar();
+    if (quieto) return desvanecer(v, false, 140).finished.then(quitar, quitar);
+    v.style.transformOrigin = '50% 40%';
+    v.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.015)', opacity: 1, offset: 0.25 }, { transform: 'scale(.86)', opacity: 0 }], { duration: 230, easing: 'cubic-bezier(.4,0,.9,.6)', fill: 'forwards' }).finished.then(quitar, quitar);
   };
 
   const minimizar = (v) => {
@@ -396,11 +465,14 @@
       void hacia.offsetWidth;
       hacia.closest?.('a')?.classList.add('recibe');
     };
-    if (quieto || !v.animate) return listo();
+    if (!v.animate) return listo();
+    if (quieto) return desvanecer(v, false).finished.then(listo, listo);
+    const g = conGenio && genio(v, hacia, false, 480);
+    if (g) return g.finished.then(() => { listo(); g.limpiar(); }, listo);
     v.animate([
-      { transform: 'none', opacity: 1, filter: 'blur(0)' },
+      { transform: 'none', opacity: 1 },
       { opacity: 1, offset: 0.6 },
-      { transform: viaje(v, hacia), opacity: 0, filter: 'blur(1px)' },
+      { transform: viaje(v, hacia), opacity: 0 },
     ], { duration: 380, easing: 'cubic-bezier(.55,0,.75,.4)', fill: 'forwards' }).finished.then(listo, listo);
   };
   const restaurar = (v) => {
@@ -765,8 +837,8 @@
   const barraVol = document.querySelector('[data-volumen]');
   const numVol = document.querySelector('.volumen-num');
   const mudo = document.querySelector('[data-mudo]');
-  let ultimo = +(leer('volumen-antes') || 0.5);
-  const ponerVolumen = (x, tocar = false) => {
+  let ultimo = +(leer('volumen-antes') || 0.45);
+  const ponerVolumen = (x, tocar = false, recordar = true) => {
     x = Math.min(1, Math.max(0, x));
     window.barroVolumen = x;
     raiz.classList.toggle('con-sonido', x > 0);
@@ -775,11 +847,11 @@
     barraVol.style.setProperty('--lleno', Math.round(x * 100) + '%');
     numVol.textContent = Math.round(x * 100);
     mudo.setAttribute('aria-pressed', String(x === 0));
-    guardar('volumen', x.toFixed(2));
-    if (x > 0) { ultimo = x; guardar('volumen-antes', x.toFixed(2)); }
+    if (recordar) guardar('volumen-v2', x.toFixed(2));
+    if (x > 0) { ultimo = x; if (recordar) guardar('volumen-antes', x.toFixed(2)); }
     if (tocar) sonar('toque');
   };
-  ponerVolumen(window.barroVolumen || 0);
+  ponerVolumen(window.barroVolumen || 0, false, false);
   barraVol.addEventListener('input', () => ponerVolumen(barraVol.value / 100));
   barraVol.addEventListener('change', () => sonar('abrir'));
   mudo.addEventListener('click', () => ponerVolumen(window.barroVolumen > 0 ? 0 : ultimo, true));
