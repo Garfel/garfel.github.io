@@ -728,6 +728,8 @@
   const primera = capa.querySelector('.ventana');
   let sesion = [];
   try { sesion = JSON.parse(sessionStorage.getItem('escritorio')) || []; } catch {}
+  // Quien entra por la portada encuentra el escritorio vacío; recargar una ventana trae de vuelta las demás.
+  if (location.pathname === inicio) sesion = [];
   if (primera) {
     primera.dataset.url = location.pathname;
     primera.dataset.doc = document.title;

@@ -740,7 +740,7 @@ main.ventanas {
   position: absolute; pointer-events: auto; margin: 0; max-width: none;
   left: var(--x, 50%); top: var(--y, 1rem); translate: var(--tx, -50%) 0;
   width: min(var(--ancho, 44rem), calc(100% - 1.5rem));
-  max-height: calc(100% - var(--dock) - var(--abajo) - 2.4rem);
+  max-height: calc(100% - var(--dock) - var(--abajo) - 4rem);
   display: flex; flex-direction: column;
   transition: box-shadow .3s;
 }
@@ -753,7 +753,7 @@ main.ventanas {
 .ventana.arrastrando .ventana-cuerpo { pointer-events: none; }
 .ventana.minimizada { visibility: hidden; pointer-events: none; }
 .ventana.maxima { left: .75rem; top: .6rem; translate: none; width: calc(100% - 1.5rem); height: calc(100% - var(--dock) - var(--abajo) - 2rem); max-height: none; }
-.ventana-escrito { --ancho: 50rem; height: calc(100% - var(--dock) - var(--abajo) - 2.4rem); }
+.ventana-escrito { --ancho: 50rem; height: calc(100% - var(--dock) - var(--abajo) - 4rem); }
 .ventana-lista { --ancho: 44rem; }
 .ventana-sobre { --ancho: 42rem; }
 .ventana-musica, .ventana-feel { --ancho: 38rem; }
@@ -765,9 +765,9 @@ a.vb-min:hover { background: color-mix(in srgb, var(--mostaza) 55%, transparent)
 @media (max-width: 40rem) {
   .ventana, .ventana.maxima {
     left: .45rem; right: .45rem; top: .45rem; translate: none; width: auto;
-    height: calc(100% - var(--dock) - var(--abajo) - 1.9rem); max-height: none;
+    height: calc(100% - var(--dock) - var(--abajo) - 3.4rem); max-height: none;
   }
-  .ventana-sobre, .ventana-musica, .ventana-feel, .ventana-chica { height: auto; max-height: calc(100% - var(--dock) - var(--abajo) - 1.9rem); }
+  .ventana-sobre, .ventana-musica, .ventana-feel, .ventana-chica, .ventana-lista { height: auto; max-height: calc(100% - var(--dock) - var(--abajo) - 3.4rem); }
   .ventana-cuerpo { border-radius: 0 0 12px 12px; }
   .iconos-app li { --paso: 6.2rem; width: 5.6rem; }
   .icono-app { width: 3.5rem; height: 3.5rem; }
