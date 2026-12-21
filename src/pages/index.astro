@@ -1,47 +1,8 @@
 ---
-// El escritorio: los iconos a un lado y la ventana de Think abierta con lo más reciente.
+// El escritorio, vacío: los iconos a la izquierda y el dock abajo. Nada se abre solo.
 import Base from '../layouts/Base.astro';
-import Ventana from '../components/Ventana.astro';
-import Icono from '../components/Icono.astro';
 import { SITIO } from '../sitio';
-import { ruta, escritosEnLista, escritosPublicados, lado, minutos } from '../utils';
-const todos = await escritosPublicados();
-const porId = new Map(todos.map((e) => [e.id, e]));
-const recientes = (await escritosEnLista()).filter((e) => lado(e) === 'think').slice(0, 4);
-const iconos = [['think', 'Think', ruta('think/')], ['feel', 'Feel', ruta('feel/')], ['music', 'Music', ruta('music/')], ['about', 'About me', ruta('about/')]] as const;
 ---
-<Base portada pagina="desktop">
+<Base>
   <h1 class="sr">{SITIO.nombre}</h1>
-  <div class="escritorio">
-    <ul class="iconos-escritorio" aria-label="Desktop">
-      {iconos.map(([k, n, h]) => (
-        <li><a href={h}><span class="icono-barro"><Icono tipo={k} /></span><span>{n}</span></a></li>
-      ))}
-    </ul>
-    <Ventana titulo="Think" clase="ventana-recientes" cerrar={false}>
-      <p class="recientes-intro">What I’ve been thinking about lately.</p>
-      <ul class="recientes">
-        {recientes.map((e) => {
-          const otro = e.data.traduccion ? porId.get(e.data.traduccion) : undefined;
-          return (
-            <li><a href={ruta(`escritos/${e.id}/`)} data-alt-href={otro && ruta(`escritos/${otro.id}/`)} data-alt-idioma={otro?.data.idioma}>
-              <span class="t" lang={e.data.idioma} data-titulo-alt={otro?.data.title}>{e.data.title}</span>
-              <span class="m">{minutos(e.body)} min read{otro && ' · ES · EN'}</span>
-            </a></li>
-          );
-        })}
-      </ul>
-      <p class="recientes-todo"><a href={ruta('think/')}>All of Think →</a></p>
-    </Ventana>
-  </div>
-  <script is:inline>
-    {
-      const pref = document.documentElement.dataset.idioma;
-      if (pref) document.querySelectorAll('.recientes a[data-alt-href]').forEach((a) => {
-        if (a.dataset.altIdioma !== pref) return;
-        a.href = a.dataset.altHref;
-        const t = a.querySelector('.t'); if (t?.dataset.tituloAlt) { t.textContent = t.dataset.tituloAlt; t.lang = pref; }
-      });
-    }
-  </script>
 </Base>

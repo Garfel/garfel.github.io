@@ -10,7 +10,7 @@ const listas = SITIO.playlists.map((p) => {
 }).filter((p) => p.id);
 ---
 <Base titulo="Music" pagina="music">
-  <Ventana titulo="Music" clase="ventana-musica">
+  <Ventana titulo="Music" clase="ventana-musica" app="music">
     <h1 class="musica-titulo">My playlists</h1>
     {listas.length ? (
       <ul class="playlists">

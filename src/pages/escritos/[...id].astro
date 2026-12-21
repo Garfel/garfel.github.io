@@ -30,9 +30,8 @@ const alternas = otro
 const { Content, headings } = await render(escrito);
 const secciones = headings.filter((h) => h.depth === 2);
 ---
-<Base titulo={escrito.data.title} descripcion={escrito.data.description} tipo="article" idioma={idioma} alternas={alternas} lado={lado}>
-  <div class="progreso" aria-hidden="true"></div>
-  <Ventana titulo={escrito.data.title} etiqueta={escrito.data.title} clase={`ventana-escrito ventana-${lado}`} cerrar={ruta(`${lado}/`)}>
+<Base titulo={escrito.data.title} descripcion={escrito.data.description} tipo="article" idioma={idioma} alternas={alternas}>
+  <Ventana titulo={escrito.data.title} etiqueta={escrito.data.title} clase={`ventana-escrito ventana-${lado}`} app={lado} lado={lado} tipo="escrito" progreso>
   <header class="escrito-cabecera">
     {lado === 'think' && <p class="meta">Think · {minutos(escrito.body)} min read</p>}
     <h1 lang={idioma}>{escrito.data.title}</h1>
@@ -76,68 +75,8 @@ const secciones = headings.filter((h) => h.depth === 2);
     <Content />
   </article>
   <footer class="cierre">
-    <a href={ruta(`${lado}/`)}>← {LADOS[lado].nombre}</a>
-    <button type="button" id="compartir" data-hecho="Link copied">Share</button>
+    <a href={ruta(`${lado}/`)} data-app={lado}>← {LADOS[lado].nombre}</a>
+    <button type="button" class="compartir" data-hecho="Link copied">Share</button>
   </footer>
   </Ventana>
 </Base>
-
-<script is:inline>
-  {
-    // Índice abierto en pantallas anchas
-
-    // Barra de progreso de lectura
-    const barra = document.querySelector('.progreso');
-    const prosa = document.querySelector('.prosa');
-    const medir = () => {
-      const r = prosa.getBoundingClientRect();
-      const total = r.height - innerHeight;
-      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
-      barra.style.transform = `scaleX(${p})`;
-    };
-    addEventListener('scroll', medir, { passive: true });
-    addEventListener('resize', medir);
-    medir();
-
-    // Los enlaces a otros sitios se abren en otra pestaña
-    prosa.querySelectorAll('a[href^="http"]').forEach((a) => {
-      if (a.host !== location.host) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-    });
-
-    // Ancla "#" junto a cada subtítulo
-    prosa.querySelectorAll('h2[id], h3[id]').forEach((h) => {
-      const a = document.createElement('a');
-      a.href = `#${h.id}`;
-      a.className = 'ancla';
-      a.textContent = '#';
-      a.setAttribute('aria-label', 'Link to this section');
-      h.append(a);
-    });
-
-    // Marca en el índice la sección que se está leyendo
-    const enlaces = [...document.querySelectorAll('.indice a')];
-    const subtitulos = [...prosa.querySelectorAll('h2[id]')];
-    const marcar = () => {
-      const actual = subtitulos.filter((h) => h.getBoundingClientRect().top < innerHeight * 0.35).pop();
-      enlaces.forEach((a) => a.classList.toggle('activo', !!actual && a.getAttribute('href') === `#${actual.id}`));
-    };
-    if (enlaces.length) { addEventListener('scroll', marcar, { passive: true }); marcar(); }
-
-    // Compartir: menú del teléfono si existe; si no, copiar el enlace
-    const boton = document.getElementById('compartir');
-    const etiqueta = boton.textContent;
-    boton.addEventListener('click', async () => {
-      const datos = { title: document.title, url: location.href.split('#')[0] };
-      try {
-        if (navigator.share) { await navigator.share(datos); return; }
-      } catch (e) { if (e && e.name === 'AbortError') return; }
-      try {
-        await navigator.clipboard.writeText(datos.url);
-        boton.textContent = boton.dataset.hecho;
-      } catch {
-        boton.textContent = datos.url;
-      }
-      setTimeout(() => (boton.textContent = etiqueta), 2500);
-    });
-  }
-</script>

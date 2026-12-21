@@ -7,8 +7,8 @@ const porId = new Map(todos.map((e) => [e.id, e]));
 const escritos = (await escritosEnLista()).filter((e) => lado(e) === 'think');
 const romano = (n: number) => ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii'][n] ?? String(n + 1);
 ---
-<Base titulo="Think" lado="think">
-  <Ventana titulo="Think" clase="ventana-lista">
+<Base titulo="Think">
+  <Ventana titulo="Think" clase="ventana-lista" app="think" tipo="think">
     <h1 class="sr">Think</h1>
     <ul class="lista-think">
       {escritos.map((e, n) => {
@@ -33,10 +33,4 @@ const romano = (n: number) => ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii',
       })}
     </ul>
   </Ventana>
-  <script is:inline>
-    {
-      const pref = document.documentElement.dataset.idioma;
-      if (pref) document.querySelectorAll('.lista-think a[data-alt-href]').forEach((a) => { if (a.dataset.altIdioma === pref) a.href = a.dataset.altHref; });
-    }
-  </script>
 </Base>

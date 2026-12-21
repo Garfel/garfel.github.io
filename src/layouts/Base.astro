@@ -12,8 +12,8 @@ import '../styles/global.css';
 import '../styles/barro.css';
 import Barra from '../components/Barra.astro';
 import Dock from '../components/Dock.astro';
-import Letra from '../components/Letra.astro';
-import Idioma from '../components/Idioma.astro';
+import Escritorio from '../components/Escritorio.astro';
+import codigo from '../scripts/escritorio.js?raw';
 import Entrada from '../components/Entrada.astro';
 import { SITIO } from '../sitio';
 import { ruta, type Lado } from '../utils';
@@ -37,7 +37,7 @@ const [claro, oscuro] = ['#f6eedd', '#2a2230'];
 const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto'].map((f) => `--f-${f}:url("${ruta(`barro/fondo-${f}.jpg`)}")`).join(';')}}`;
 ---
 <!doctype html>
-<html lang="en" data-lado={lado ?? 'neutral'} data-portada={portada ? '1' : undefined} data-pagina-idioma={idioma}>
+<html lang="en" data-pagina-idioma={idioma}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -59,7 +59,10 @@ const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto
     <script is:inline>
       (() => {
         const raiz = document.documentElement;
-        try { const l = localStorage.getItem('letra'); if (l) raiz.style.setProperty('--letra', l); } catch {}
+        // Letra chica por defecto; se cambia en Ajustes (arriba a la derecha).
+        let l = null;
+        try { l = localStorage.getItem('letra-v2'); } catch {}
+        raiz.style.setProperty('--letra', l || '0.85');
         // Idioma de lectura: si el texto tiene versión en el idioma elegido, se abre esa.
         let idioma = null;
         try { idioma = localStorage.getItem('idioma'); } catch {}
@@ -71,171 +74,71 @@ const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto
             if (u.pathname !== location.pathname) { location.replace(u.pathname + location.hash); return; }
           }
         }
-        // Sonidos muy suaves, apagados hasta que alguien los prenda (se hacen aquí mismo, sin archivos).
-        try { if (localStorage.getItem('sonido') === '1') raiz.classList.add('con-sonido'); } catch {}
+        // Sonidos muy suaves, hechos aquí mismo, sin archivos. Apagados (volumen 0) hasta que alguien suba la bocina.
+        let vol = 0;
+        try { vol = Math.min(1, Math.max(0, +(localStorage.getItem('volumen') || 0))); } catch {}
+        window.barroVolumen = vol;
+        raiz.classList.toggle('con-sonido', vol > 0);
         let ctx = null;
         window.barroSonido = (tipo) => {
-          if (!raiz.classList.contains('con-sonido')) return;
+          const v = window.barroVolumen * 1.6;
+          if (!v) return;
           try {
             ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
             if (ctx.state === 'suspended') ctx.resume();
             const t = ctx.currentTime;
-            const ruido = (dur, frec, vol, q) => {
+            const ruido = (dur, frec, vol, q, tipoF) => {
               const n = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = n.getChannelData(0);
               for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
               const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-              s.buffer = n; f.type = 'bandpass'; f.frequency.value = frec; f.Q.value = q || 0.8;
-              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+              s.buffer = n; f.type = tipoF || 'bandpass'; f.frequency.value = frec; f.Q.value = q || 0.8;
+              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
               s.connect(f).connect(g).connect(ctx.destination); s.start(t);
+              return g;
             };
             const tono = (f0, f1, dur, vol, forma) => {
               const o = ctx.createOscillator(), g = ctx.createGain();
               o.type = forma || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
               o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
             };
             if (tipo === 'abrir') { ruido(0.16, 2200, 0.05, 0.7); tono(520, 780, 0.12, 0.015); }
             else if (tipo === 'cerrar') { ruido(0.12, 1100, 0.045, 0.7); tono(620, 380, 0.1, 0.012); }
+            else if (tipo === 'minimizar') { ruido(0.2, 900, 0.04, 0.6); tono(560, 300, 0.18, 0.01); }
             else if (tipo === 'sello') { tono(120, 48, 0.22, 0.28); ruido(0.06, 500, 0.12, 0.5); }
-            else if (tipo === 'toque') { tono(880, 880, 0.05, 0.01, 'triangle'); }
+            else if (tipo === 'toque') { tono(880, 880, 0.05, 0.02, 'triangle'); }
+            else if (tipo === 'ronroneo') {
+              // Un ronroneo: ruido grave que late unas 26 veces por segundo.
+              const g = ruido(1.1, 180, 0.22, 0.6, 'lowpass');
+              const lfo = ctx.createOscillator(), prof = ctx.createGain();
+              lfo.frequency.value = 26; prof.gain.value = 0.18 * v;
+              lfo.connect(prof).connect(g.gain); lfo.start(t); lfo.stop(t + 1.1);
+            }
           } catch {}
         };
-        // Primera visita: el pase de visitante (ver Entrada.astro). Quien ya eligió idioma ya entró antes.
-        let entrado = null;
-        try { entrado = localStorage.getItem('entrado') || localStorage.getItem('idioma'); } catch {}
-        if (!entrado) raiz.classList.add('por-entrar');
-        // Abrir una ventana: crece desde donde se tocó (lo guarda el clic de la página anterior).
-        try {
-          const a = JSON.parse(sessionStorage.getItem('abrir'));
-          sessionStorage.removeItem('abrir');
-          if (a && !matchMedia('(prefers-reduced-motion: reduce)').matches) { raiz.classList.add('abriendo'); raiz.dataset.abrirX = a[0]; raiz.dataset.abrirY = a[1]; raiz.dataset.abrirDesde = a[2] || ''; }
-        } catch {}
+        // El pase de visitante: aparece al llegar, una vez por visita, como la pantalla de entrada de una computadora.
+        let pase = null;
+        try { pase = sessionStorage.getItem('pase'); } catch {}
+        if (!pase) raiz.classList.add('por-entrar');
         let t = null;
         try { t = localStorage.getItem('tema'); } catch {}
         raiz.classList.toggle('oscuro', t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches);
         try {
-          // La firma se dibuja la primera vez de cada visita; después ya está ahí.
           if (sessionStorage.getItem('firma')) raiz.classList.add('firmado'); else sessionStorage.setItem('firma', '1');
-          if (sessionStorage.getItem('cruce')) { raiz.classList.add('llegando'); sessionStorage.removeItem('cruce'); }
         } catch {}
-        // Transiciones entre páginas (Safari 18.2+, Chrome 126+). Al cruzar de un lado al otro,
-        // el otro lado se abre como un círculo de luz desde donde se tocó.
-        if ('onpagereveal' in window) {
-          raiz.classList.add('vt');
-          addEventListener('pagereveal', (e) => {
-            let c = null;
-            try { c = JSON.parse(sessionStorage.getItem('vt-cruce')); sessionStorage.removeItem('vt-cruce'); } catch {}
-            if (!e.viewTransition) return;
-            if (c) {
-              raiz.dataset.vt = 'cruce';
-              raiz.style.setProperty('--vx', c[0] + 'px');
-              raiz.style.setProperty('--vy', c[1] + 'px');
-            }
-            e.viewTransition.finished.finally(() => { delete raiz.dataset.vt; });
-          });
-        }
       })();
     </script>
     <style set:html={fondos}></style>
   </head>
   <body>
     <div class="fondo" aria-hidden="true"></div>
-    <Barra lado={lado} pagina={pagina} />
-    <main>
+    <Barra />
+    <Escritorio />
+    <main class="ventanas">
       <slot />
     </main>
-    <Dock lado={lado} pagina={pagina} />
-    <Idioma />
+    <Dock />
     <Entrada />
-    <Letra />
-    <div class="velo" aria-hidden="true"></div>
-    <script is:inline>
-      {
-        const raiz = document.documentElement;
-        document.querySelectorAll('[data-tema]').forEach((b) => b.addEventListener('click', () => {
-          const oscuro = raiz.classList.toggle('oscuro');
-          try { localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro'); } catch {}
-        }));
-        // Al cruzar de un lado al otro, la página se funde con el color del otro lado.
-        const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const velo = document.querySelector('.velo');
-        document.addEventListener('click', (ev) => {
-          const a = ev.target.closest('a[data-cruzar]');
-          if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
-          if (raiz.classList.contains('vt')) {
-            raiz.dataset.vt = 'cruce';
-            try { sessionStorage.setItem('vt-cruce', JSON.stringify([Math.round(ev.clientX), Math.round(ev.clientY)])); } catch {}
-            return;
-          }
-          try { sessionStorage.setItem('cruce', '1'); } catch {}
-          if (quieto) return;
-          ev.preventDefault();
-          velo.dataset.hacia = a.dataset.cruzar;
-          velo.classList.add('activo');
-          setTimeout(() => { location.href = a.href; }, 260);
-        });
-        addEventListener('pageshow', (e) => { if (e.persisted) { velo.classList.remove('activo'); delete raiz.dataset.vt; } });
-
-        // La hora de Mexicali en la barra de arriba.
-        const hora = document.querySelector('.barra-hora');
-        const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Tijuana' });
-        const ponerHora = () => { hora.textContent = fmt.format(new Date()).replace('AM', 'a.m.').replace('PM', 'p.m.'); };
-        ponerHora();
-        setInterval(ponerHora, 20000);
-
-        // ES / EN en la barra: cambia el idioma de lectura y, si este texto tiene la otra versión, la abre.
-        const botonIdioma = document.querySelector('[data-cambiar-idioma]');
-        const idiomaActual = () => raiz.dataset.idioma || raiz.dataset.paginaIdioma || 'en';
-        botonIdioma.textContent = idiomaActual().toUpperCase();
-        botonIdioma.addEventListener('click', () => {
-          const nuevo = idiomaActual() === 'es' ? 'en' : 'es';
-          raiz.dataset.idioma = nuevo;
-          try { localStorage.setItem('idioma', nuevo); } catch {}
-          const alt = document.querySelector('link[rel="alternate"][hreflang="' + nuevo + '"]');
-          if (alt && new URL(alt.href).pathname !== location.pathname) location.href = new URL(alt.href).pathname;
-          else location.reload();
-        });
-
-        // Ventanas que se abren y se cierran.
-        if (raiz.classList.contains('abriendo')) {
-          const x = +raiz.dataset.abrirX, y = +raiz.dataset.abrirY;
-          document.querySelectorAll('main .ventana').forEach((v, i) => {
-            const r = v.getBoundingClientRect();
-            v.style.transformOrigin = `${Math.round(x - r.left)}px ${Math.round(y - r.top)}px`;
-            v.style.animationDelay = i * 70 + 'ms';
-          });
-          setTimeout(() => raiz.classList.remove('abriendo'), 900);
-        }
-        document.addEventListener('click', (ev) => {
-          const a = ev.target.closest && ev.target.closest('a[href]');
-          if (!a || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0 || a.target === '_blank') return;
-          const u = new URL(a.href, location.href);
-          if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
-          const cierra = a.matches('[data-cerrar], [data-minimizar]');
-          const suena = raiz.classList.contains('con-sonido');
-          if (suena) window.barroSonido(cierra ? 'cerrar' : 'abrir');
-          try { if (!cierra) sessionStorage.setItem('abrir', JSON.stringify([Math.round(ev.clientX), Math.round(ev.clientY)])); } catch {}
-          if (!cierra) { if (suena) { ev.preventDefault(); setTimeout(() => { location.href = a.href; }, 110); } return; }
-          if (quieto) { if (suena) { ev.preventDefault(); setTimeout(() => { location.href = a.href; }, 110); } return; }
-          ev.preventDefault();
-          const v = a.closest('.ventana');
-          v.classList.add(a.matches('[data-minimizar]') ? 'minimizando' : 'cerrando');
-          setTimeout(() => { location.href = a.href; }, 260);
-        });
-
-        const botonSonido = document.querySelector('[data-sonido]');
-        botonSonido?.setAttribute('aria-pressed', String(raiz.classList.contains('con-sonido')));
-        botonSonido?.addEventListener('click', () => {
-          const on = raiz.classList.toggle('con-sonido');
-          botonSonido.setAttribute('aria-pressed', String(on));
-          try { localStorage.setItem('sonido', on ? '1' : '0'); } catch {}
-          if (on) window.barroSonido('toque');
-        });
-
-        // El gato: al tocarlo se despierta un momento.
-        const gato = document.querySelector('.gato');
-        gato?.addEventListener('click', () => { gato.classList.remove('despierto'); void gato.offsetWidth; gato.classList.add('despierto'); });
-      }
-    </script>
+    <script is:inline set:html={codigo}></script>
   </body>
 </html>

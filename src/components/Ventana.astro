@@ -1,16 +1,19 @@
 ---
-// Una ventana de papel con borde de tinta: la pieza básica del escritorio Barro.
+// Una ventana del escritorio. Se abre encima del escritorio sin cambiar de página:
+// crece desde el icono que se tocó, se arrastra por su barra, se minimiza al dock y se cierra.
+// Sin JavaScript, los botones llevan de vuelta al escritorio.
 import { ruta } from '../utils';
-interface Props { titulo: string; clase?: string; etiqueta?: string; cerrar?: string | false; activa?: boolean }
-const { titulo, clase = '', etiqueta, cerrar = ruta(), activa = true } = Astro.props;
+interface Props { titulo: string; clase?: string; etiqueta?: string; app?: string; lado?: string; tipo?: string; progreso?: boolean }
+const { titulo, clase = '', etiqueta, app = '', lado, tipo = '', progreso = false } = Astro.props;
 ---
-<section class:list={['ventana', clase, { inactiva: !activa }]} aria-label={etiqueta ?? titulo}>
+<section class:list={['ventana', clase]} aria-label={etiqueta ?? titulo} data-url={Astro.url.pathname} data-app={app} data-lado={lado} data-tipo={tipo}>
   <div class="ventana-barra">
     <span class="ventana-titulo">{titulo}</span>
-    <span class="ventana-botones" aria-hidden={cerrar ? undefined : 'true'}>
-      {cerrar ? <a class="vb vb-min" href={ruta()} aria-label="Minimize to the desktop" data-minimizar></a> : <span class="vb vb-min" aria-hidden="true"></span>}
-      {cerrar ? <a class="vb vb-cerrar" href={cerrar} aria-label="Close window" data-cerrar></a> : <span class="vb vb-cerrar" aria-hidden="true"></span>}
+    <span class="ventana-botones">
+      <a class="vb vb-min" href={ruta()} aria-label="Minimize" title="Minimize" data-minimizar></a>
+      <a class="vb vb-cerrar" href={ruta()} aria-label="Close" title="Close" data-cerrar></a>
     </span>
+    {progreso && <div class="progreso" aria-hidden="true"></div>}
   </div>
   <div class="ventana-cuerpo"><slot /></div>
 </section>

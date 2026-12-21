@@ -50,13 +50,13 @@ const insta = SITIO.redes.find((r) => r.nombre === 'Instagram');
       caja.hidden = false;
       const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const pase = caja.querySelector('.pase');
-      caja.querySelector('.sello').focus({ preventScroll: true });
+      const actual = raiz.dataset.idioma || raiz.dataset.paginaIdioma;
+      (caja.querySelector('[data-entrar="' + actual + '"]') || caja.querySelector('.sello')).focus({ preventScroll: true });
       caja.addEventListener('click', (e) => {
         const b = e.target.closest('[data-entrar]');
         if (!b || caja.classList.contains('sellado')) return;
         const idioma = b.dataset.entrar;
-        try { localStorage.setItem('idioma', idioma); localStorage.setItem('entrado', '1'); } catch {}
-        raiz.dataset.idioma = idioma;
+        try { sessionStorage.setItem('pase', '1'); localStorage.setItem('entrado', '1'); } catch {}
         b.classList.add('estampado');
         window.barroSonido?.('sello');
         caja.classList.add('sellado');
@@ -71,11 +71,8 @@ const insta = SITIO.redes.find((r) => r.nombre === 'Instagram');
           caja.hidden = true;
           raiz.classList.remove('por-entrar');
           destino?.closest('a')?.classList.add('recibe');
-          dispatchEvent(new Event('idioma-elegido'));
-          const alt = document.querySelector('link[rel="alternate"][hreflang="' + idioma + '"]');
-          if (alt && new URL(alt.href, location.href).pathname !== location.pathname) location.replace(new URL(alt.href, location.href).pathname);
-          else if (raiz.dataset.paginaIdioma !== idioma && document.querySelector('[data-v], [data-alt-href]')) location.reload();
-          else { const bi = document.querySelector('[data-cambiar-idioma]'); if (bi) bi.textContent = idioma.toUpperCase(); }
+          // El sello elige el idioma: las ventanas abiertas cambian a esa versión si la tienen.
+          if (window.barroIdioma) window.barroIdioma(idioma); else { raiz.dataset.idioma = idioma; try { localStorage.setItem('idioma', idioma); } catch {} }
         };
         if (quieto) return terminar();
         setTimeout(() => caja.classList.add('volando'), 520);

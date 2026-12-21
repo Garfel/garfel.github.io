@@ -1,0 +1,23 @@
+---
+// El escritorio: siempre está detrás de las ventanas. Los iconos empiezan en una columna
+// a la izquierda; se seleccionan con un clic, se abren con doble clic (o un toque en el teléfono)
+// y se pueden arrastrar a cualquier lugar. Cada quien guarda dónde los dejó.
+import IconoApp from './IconoApp.astro';
+import { ruta } from '../utils';
+const iconos = [
+  ['think', 'Think', ruta('think/')],
+  ['feel', 'Feel', ruta('feel/')],
+  ['music', 'Music', ruta('music/')],
+  ['about', 'About me', ruta('about/')],
+] as const;
+---
+<div class="escritorio" aria-label="Desktop">
+  <ul class="iconos-app" role="list">
+    {iconos.map(([k, n, h], i) => (
+      <li style={`--i:${i}`} data-icono={k}>
+        <a href={h} data-app={k} draggable="false"><span class="icono-app"><IconoApp tipo={k} /></span><span class="icono-app-nombre">{n}</span></a>
+      </li>
+    ))}
+  </ul>
+  <div class="seleccion-caja" hidden></div>
+</div>

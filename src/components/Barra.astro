@@ -1,10 +1,9 @@
 ---
-// La barra de arriba del escritorio: firma, menú, música, idioma, letra, tema y la hora de Mexicali.
+// La barra de arriba: firma, menú, lo que suena, la bocina (volumen), ajustes y la hora de Mexicali.
+// La bocina y los ajustes abren ventanitas pequeñas, como en la barra de una computadora.
 import Marca from './Marca.astro';
 import { SITIO } from '../sitio';
-import { ruta, type Lado } from '../utils';
-interface Props { lado?: Lado; pagina?: string }
-const { lado, pagina } = Astro.props;
+import { ruta } from '../utils';
 const sonando = SITIO.playlists[0]?.nombre ?? 'Music';
 const menu = [
   ['think', 'Think', ruta('think/')],
@@ -12,28 +11,57 @@ const menu = [
   ['music', 'Music', ruta('music/')],
   ['about', 'About', ruta('about/')],
 ] as const;
-const actual = lado ?? pagina;
 ---
 <header class="barra">
-  <a class="barra-firma" href={ruta()} aria-label="Home"><Marca /></a>
+  <a class="barra-firma" href={ruta()} aria-label="Desktop" data-escritorio><Marca /></a>
   <nav class="barra-menu" aria-label="Menu">
-    {menu.map(([k, n, h]) => <a href={h} aria-current={actual === k ? 'page' : undefined}>{n}</a>)}
+    {menu.map(([k, n, h]) => <a href={h} data-app={k}>{n}</a>)}
   </nav>
   <div class="barra-derecha">
-    <a class="barra-sonando" href={ruta('music/')}>
+    <a class="barra-sonando" href={ruta('music/')} data-app="music">
       <svg viewBox="-12 -16 26 30" aria-hidden="true"><path d="M-6 10V-12l16-4v20" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><ellipse cx="-10" cy="10" rx="6" ry="4.5" fill="currentColor"/><ellipse cx="6" cy="5" rx="6" ry="4.5" fill="currentColor"/></svg>
       <span>{sonando}</span>
     </a>
-    <button type="button" class="barra-sonido" data-sonido title="Sound" aria-label="Sound" aria-pressed="false">
-      <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16.5 8.5q2.5 3.5 0 7M19.5 6q4.5 6 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-    </button>
-    <button type="button" class="barra-idioma" data-cambiar-idioma title="Español / English" aria-label="Language">ES</button>
-    <button type="button" class="letra-boton" data-letra aria-expanded="false" title="Text size" aria-label="Text size">Aa</button>
-    <button data-tema type="button" class="tema" title="Day or night" aria-label="Day or night">
-      <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-    </button>
+    <div class="bandeja">
+      <button type="button" class="barra-boton barra-sonido" data-abre="volumen" aria-expanded="false" aria-controls="panel-volumen" title="Sound" aria-label="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path class="onda1" d="M16.5 9.5q2 2.5 0 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="onda2" d="M19.2 7q4 5 0 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="mudo" d="M17 9.5l5 5M22 9.5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <div class="panelito" id="panel-volumen" role="dialog" aria-label="Sound" hidden>
+        <p class="panelito-titulo">Sound</p>
+        <div class="volumen-fila">
+          <button type="button" class="volumen-mudo" data-mudo aria-pressed="true" title="Mute" aria-label="Mute">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 9.5l5 5M22 9.5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <input class="volumen-barra" type="range" min="0" max="100" step="1" value="0" aria-label="Volume" data-volumen />
+          <span class="volumen-num" aria-hidden="true">0</span>
+        </div>
+        <p class="panelito-nota">Soft clicks when windows open and close. Off unless you turn them up.</p>
+      </div>
+      <button type="button" class="barra-boton barra-ajustes" data-abre="ajustes" aria-expanded="false" aria-controls="panel-ajustes" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+      <div class="panelito panel-ajustes" id="panel-ajustes" role="dialog" aria-label="Settings" hidden>
+        <p class="panelito-titulo">Settings</p>
+        <p class="ajuste-nombre">Text size</p>
+        <div class="segmentos" role="radiogroup" aria-label="Text size" data-letras>
+          <button type="button" role="radio" data-letra-valor="0.85" aria-checked="true"><span style="font-size:.8rem">A</span> Small</button>
+          <button type="button" role="radio" data-letra-valor="1" aria-checked="false"><span style="font-size:.95rem">A</span> Medium</button>
+          <button type="button" role="radio" data-letra-valor="1.18" aria-checked="false"><span style="font-size:1.1rem">A</span> Large</button>
+        </div>
+        <p class="ajuste-nombre">Language</p>
+        <div class="segmentos" role="radiogroup" aria-label="Language" data-idiomas>
+          <button type="button" role="radio" data-idioma-valor="es" aria-checked="false">Español</button>
+          <button type="button" role="radio" data-idioma-valor="en" aria-checked="false">English</button>
+        </div>
+        <p class="ajuste-nombre">Light</p>
+        <div class="segmentos" role="radiogroup" aria-label="Day or night" data-temas>
+          <button type="button" role="radio" data-tema-valor="claro" aria-checked="false">Afternoon</button>
+          <button type="button" role="radio" data-tema-valor="oscuro" aria-checked="false">Night</button>
+        </div>
+        <p class="ajuste-nombre">Desktop</p>
+        <button type="button" class="ajuste-boton" data-ordenar>Put the icons back in place</button>
+      </div>
+    </div>
     <time class="barra-hora" title="Mexicali"></time>
   </div>
 </header>
