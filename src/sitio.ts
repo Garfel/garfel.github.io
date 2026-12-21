@@ -8,6 +8,8 @@ export const SITIO = {
   // Tus playlists públicas de Spotify: el nombre y el enlace que da «Compartir → Copiar enlace».
   // Ejemplo: { nombre: 'Para leer despacio', enlace: 'https://open.spotify.com/playlist/...' }
   playlists: [] as { nombre: string; enlace: string }[],
+  // Familia de iconos del escritorio: 'sello', 'grabado' o 'geometrico'.
+  iconos: 'sello',
   // Dónde encontrarte. Agrega más con el mismo formato.
   redes: [
     { nombre: 'Instagram', usuario: 'garfelinho', enlace: 'https://www.instagram.com/garfelinho/' },

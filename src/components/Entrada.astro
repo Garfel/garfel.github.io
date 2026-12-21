@@ -58,6 +58,7 @@ const insta = SITIO.redes.find((r) => r.nombre === 'Instagram');
         try { localStorage.setItem('idioma', idioma); localStorage.setItem('entrado', '1'); } catch {}
         raiz.dataset.idioma = idioma;
         b.classList.add('estampado');
+        window.barroSonido?.('sello');
         caja.classList.add('sellado');
         // Hacia dónde vuela la tarjeta: el icono de About en el dock.
         const destino = document.querySelector('.dock a[data-dock="about"] .dock-icono');

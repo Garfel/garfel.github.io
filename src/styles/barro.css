@@ -584,3 +584,101 @@ html.por-entrar body { overflow: hidden; }
   .pase-pie { flex-direction: column-reverse; gap: .8rem; padding: .3rem 1.1rem 1.2rem; }
   .sello { width: 5.6rem; height: 5.6rem; }
 }
+
+/* ==========================================================================
+   Pasada de calidad: menos caricatura, más objeto hecho con cuidado.
+   La letra a mano queda solo en los dibujos; sombras suaves en capas,
+   bordes de tinta más finos, papel con grano y movimientos más tranquilos.
+   ========================================================================== */
+:root {
+  --sombra: 0 1px 1px #3a241418, 0 6px 14px -6px #3a241433, 0 28px 56px -28px #3a241466;
+  --sombra-baja: 0 1px 1px #3a24141a, 0 4px 10px -4px #3a241433;
+  --redondo: 14px;
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  --suave-mov: cubic-bezier(.16, 1, .3, 1);
+}
+html.oscuro { --sombra: 0 1px 1px #0006, 0 8px 18px -6px #0008, 0 30px 60px -28px #000c; --sombra-baja: 0 1px 1px #0006, 0 4px 10px -4px #0008; }
+
+/* Papel con grano */
+.ventana, .dock, .pase, .barra, .letra-panel { background-image: var(--grano); }
+.ventana { border-width: 1.5px; border-color: color-mix(in srgb, var(--borde) 88%, transparent); border-radius: var(--redondo); }
+.ventana-barra { border-bottom-width: 1px; background-color: var(--papel); background-image: var(--grano); border-radius: 13px 13px 0 0; padding: .55rem .7rem .5rem .9rem; }
+.ventana-titulo {
+  background: none; color: var(--fuerte); padding: 0; border-radius: 0;
+  font: 600 .78rem/1.2 var(--titulos); letter-spacing: .14em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: .55rem;
+}
+.ventana-titulo::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: var(--barro); box-shadow: 0 0 0 3px color-mix(in srgb, var(--barro) 22%, transparent); flex: none; }
+.inactiva .ventana-titulo { background: none; color: var(--suave); }
+.inactiva .ventana-titulo::before { background: var(--linea); box-shadow: none; }
+.vb { width: 1.25rem; height: 1.25rem; border-width: 1.3px; transition: background .2s, transform .2s var(--suave-mov); }
+a.vb:hover { transform: scale(1.12); }
+.dock { border-width: 1.5px; border-radius: 22px; box-shadow: var(--sombra); }
+.dock-icono, .icono-barro { border-width: 1.3px; border-radius: 50%; background: var(--papel); box-shadow: var(--sombra-baja); transition: transform .35s var(--suave-mov), box-shadow .35s; }
+.dock a:hover .dock-icono { transform: translateY(-5px); box-shadow: 0 10px 20px -8px #3a241455; }
+.dock-nombre { font: 600 .66rem/1.2 var(--titulos); letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.iconos-escritorio .icono-barro { box-shadow: var(--sombra-baja); }
+.iconos-escritorio span:last-child { font: 600 .74rem var(--titulos); letter-spacing: .1em; text-transform: uppercase; }
+
+/* Iconos nuevos (familias sello, grabado y geométrico) */
+.glifo { width: 2.3rem; height: 2.3rem; }
+.iconos-escritorio .glifo { width: 3rem; height: 3rem; }
+.glifo .i-t { fill: none; stroke: var(--tinta); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.glifo .i-h { fill: none; stroke: var(--tinta); stroke-width: .7; stroke-linecap: round; opacity: .75; }
+.glifo .i-f { fill: var(--tinta); }
+.glifo .i-b { fill: var(--barro); }
+.glifo .i-p { fill: var(--papel); }
+.glifo .i-m { fill: var(--mostaza); }
+.glifo .i-s { fill: var(--pizarra); }
+.glifo .i-txt { fill: var(--tinta); font-family: var(--titulos); font-weight: 700; }
+.glifo-sello .i-t { stroke-width: 1.5; }
+
+/* Botones: sin sombra dura de caricatura */
+.puertas a, .boton, .redes a, .idioma-opciones button {
+  border-width: 1.5px; border-radius: 999px; box-shadow: var(--sombra-baja);
+  transition: transform .3s var(--suave-mov), box-shadow .3s, background .2s;
+}
+.puertas a:hover, .boton:hover, .redes a:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -8px #3a241455; }
+.sello { box-shadow: 0 2px 0 #00000033, 0 10px 22px -8px #3a241477; border-width: 1.5px; }
+.sello:hover { box-shadow: 0 2px 0 #00000033, 0 16px 28px -10px #3a241488; }
+
+/* La letra a mano se queda en los dibujos; la interfaz habla en Fraunces */
+.recientes-intro, .sobre h2, .candado-pista, .letra-pista, .playlist-nombre, .playlists-vacio p, .entrada-pista {
+  font-family: var(--titulos); font-style: italic; font-weight: 400;
+}
+.recientes-intro { font-size: 1.05rem; color: var(--suave); margin-bottom: .6rem; }
+.sobre h2 { font: 600 .78rem var(--titulos); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: var(--barro); margin: 2.4rem 0 .8rem; }
+.sobre-lugar { font: italic 400 1rem var(--titulos); }
+.candado-pista { font-size: 1.1rem; }
+.letra-pista { font-size: 1rem; }
+.playlist-nombre { font-size: 1.15rem; font-style: normal; font-weight: 600; }
+.playlists-vacio p { font-size: 1.15rem; }
+.entrada-pista { font-size: 1.05rem; letter-spacing: .01em; }
+.prosa .dibujo figcaption { font: italic 400 .98rem/1.45 var(--serif); }
+.prosa .destacada p { font: italic 400 calc(clamp(1.45rem, 5vw, 1.85rem) * var(--letra, 1))/1.22 var(--titulos); transform: none; letter-spacing: -.01em; }
+.prosa .a-mano { font: italic 400 clamp(1.5rem, 5vw, 1.9rem)/1.25 var(--titulos); transform: none; }
+.prosa .a-mano span { font-style: italic; }
+.zz { font: italic 600 .8rem var(--titulos); }
+.pase-mapa .m-mano { font: italic 600 13px var(--titulos); }
+.pase-datos dd span { font: 500 calc(clamp(1.02rem, 3vw, 1.15rem) * var(--letra, 1))/1.3 var(--titulos); }
+
+/* Movimiento más tranquilo */
+@media (prefers-reduced-motion: no-preference) {
+  html.abriendo main .ventana { animation: abrir .52s var(--suave-mov) both; }
+  @keyframes abrir { from { opacity: 0; transform: scale(.9) translateY(10px); filter: blur(3px); } 55% { filter: blur(0); } }
+  .ventana.cerrando { animation: cerrar .22s cubic-bezier(.4, 0, 1, 1) forwards; }
+  @keyframes cerrar { to { opacity: 0; transform: scale(.95); filter: blur(2px); } }
+  .ventana.minimizando { animation: minimizar .32s cubic-bezier(.55, 0, .9, .4) forwards; }
+  @keyframes minimizar { to { opacity: 0; transform: translateY(45vh) scale(.15); } }
+  .pase { animation: llega .9s .1s var(--suave-mov) both; }
+  @keyframes llega { from { opacity: 0; transform: translateY(28px) rotate(2deg) scale(.96); } }
+  .volando .pase { transition: transform .85s cubic-bezier(.6, 0, .2, 1), opacity .85s; }
+  .lista-think a, .recientes a, .sobre-lugares a { transition: background .3s, transform .35s var(--suave-mov); }
+  .lista-think a:hover, .sobre-lugares a:hover { transform: translateX(3px); }
+}
+
+/* Botón de sonido en la barra */
+.barra-sonido svg { width: 1.1rem; height: 1.1rem; display: block; }
+.barra-sonido .on { display: none; }
+html.con-sonido .barra-sonido .on { display: block; }
+html.con-sonido .barra-sonido .off { display: none; }

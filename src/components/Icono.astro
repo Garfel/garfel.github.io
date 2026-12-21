@@ -1,27 +1,30 @@
 ---
-// Iconos dibujados a mano para el escritorio Barro: libro (Think), carta (Feel),
-// nota (Música), gato (Sobre mí).
+// Iconos del escritorio Barro. Hay tres familias: «sello» (la elegida por ahora), «grabado» y «geometrico».
+// Se cambia en src/sitio.ts (iconos).
+import { SITIO } from '../sitio';
 interface Props { tipo: 'think' | 'feel' | 'music' | 'about' }
 const { tipo } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 8);
+const FAMILIAS: Record<string, Record<string, string>> = {
+ "grabado": {
+  "think": "<g transform=\"translate(-3 4) scale(.82)\"><clipPath id=\"cA1\"><path d=\"M-17 5q1-10 15-10h4q14 0 15 10q-16 9-34 0z\"/></clipPath><path class=\"i-p\" d=\"M-17 5q1-10 15-10h4q14 0 15 10q-16 9-34 0z\"/><path class=\"i-h\" clip-path=\"url(#cA1)\" d=\"M-30.6 12L-18.0 -6M-28.0 12L-15.4 -6M-25.4 12L-12.8 -6M-22.8 12L-10.2 -6M-20.2 12L-7.6 -6M-17.6 12L-5.0 -6M-15.0 12L-2.4 -6M-12.4 12L0.2 -6M-9.8 12L2.8 -6M-7.2 12L5.4 -6M-4.6 12L8.0 -6M-2.0 12L10.6 -6M0.6 12L13.2 -6M3.2 12L15.8 -6M5.8 12L18.4 -6M8.4 12L21.0 -6M11.0 12L23.6 -6M13.6 12L26.2 -6M16.2 12L28.8 -6\"/><path class=\"i-t\" d=\"M-17 5q1-10 15-10h4q14 0 15 10q-16 9-34 0zM-17 4q-6-1-6-7 0-4 4-4M12 -3l9 -4q2 0 1 2l-7 6\"/><path class=\"i-t\" d=\"M-6 -5q4-4 8 0M-10 12h20M-6 9l-2 3M6 9l2 3\"/><path class=\"i-b\" d=\"M21 -8q-5-6 1-15q4 8 0 15z\"/><path class=\"i-m\" d=\"M21.5 -10q-2-3 .5-7q1.5 4-.5 7z\"/></g>",
+  "feel": "<path class=\"i-p\" d=\"M-1 -4q-10-16-20-12q-4 8 4 14q-9 4-6 12q8 4 22-10zM1 -4q10-16 20-12q4 8-4 14q9 4 6 12q-8 4-22-10z\"/><path class=\"i-t\" d=\"M-1 -4q-10-16-20-12q-4 8 4 14q-9 4-6 12q8 4 22-10zM1 -4q10-16 20-12q4 8-4 14q9 4 6 12q-8 4-22-10z\"/><path class=\"i-h\" d=\"M-2 -4q-8-6-15-9M-3 -2q-6-1-12 1M-2 0q-5 4-9 9M2 -4q8-6 15-9M3 -2q6-1 12 1M2 0q5 4 9 9\"/><path class=\"i-h\" d=\"M-17 -12l4 6M-14 -13l4 7M-11 -13l3 7M17 -12l-4 6M14 -13l-4 7M11 -13l-3 7M-17 6l4-3M-15 8l4-4M17 6l-4-3M15 8l-4-4\"/><circle class=\"i-b\" cx=\"-12\" cy=\"2\" r=\"1.6\"/><circle class=\"i-b\" cx=\"12\" cy=\"2\" r=\"1.6\"/><path class=\"i-f\" d=\"M0 -9q2.6 0 2.6 4v14q0 4-2.6 6q-2.6-2-2.6-6v-14q0-4 2.6-4z\"/><path class=\"i-t\" d=\"M-1 -9q-3-6-8-8M1 -9q3-6 8-8\"/>",
+  "music": "<circle class=\"i-f\" r=\"19\"/><circle r=\"15.5\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".22\" stroke-width=\".8\"/><circle r=\"12.5\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".22\" stroke-width=\".8\"/><circle r=\"9.5\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".18\" stroke-width=\".8\"/><path d=\"M-13 -9a16 16 0 0 1 9 -6\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle class=\"i-b\" r=\"6\"/><circle class=\"i-p\" r=\"1.6\"/>",
+  "about": "<g transform=\"translate(-17 -11) scale(.34)\"><path class=\"i-t\" style=\"stroke-width:5.2\" d=\"M8 46c3-8 5-18 6-24 1 8 0 18 1 24 4-12 8-22 12-24 2 8 0 18 2 24 4-12 9-22 13-24 1 6-1 16 1 22C44 50 60 30 70 18C78 9 92 12 92 20C88 14 72 14 66 26C60 38 64 48 74 48C84 48 90 42 90 34L80 34\"/></g>"
+ },
+ "sello": {
+  "think": "<path id=\"arc-THINK\" d=\"M-14 0a14 14 0 1 1 28 0a14 14 0 1 1 -28 0\" fill=\"none\"/><circle class=\"i-t\" r=\"21\" style=\"stroke-width:1.6\"/><circle class=\"i-t\" r=\"11.2\" style=\"stroke-width:1.1\"/><text class=\"i-txt\" font-size=\"4.4\" font-family=\"Fraunces\" font-weight=\"700\" letter-spacing=\".6\"><textPath href=\"#arc-THINK\" startOffset=\"25%\" text-anchor=\"middle\">· THINK ·</textPath></text><path class=\"i-t\" style=\"stroke-width:1.4\" d=\"M-8 0q8-8 16 0q-8 8-16 0z\"/><circle class=\"i-b\" r=\"3\"/>",
+  "feel": "<path id=\"arc-FEEL\" d=\"M-14 0a14 14 0 1 1 28 0a14 14 0 1 1 -28 0\" fill=\"none\"/><circle class=\"i-t\" r=\"21\" style=\"stroke-width:1.6\"/><circle class=\"i-t\" r=\"11.2\" style=\"stroke-width:1.1\"/><text class=\"i-txt\" font-size=\"4.4\" font-family=\"Fraunces\" font-weight=\"700\" letter-spacing=\".6\"><textPath href=\"#arc-FEEL\" startOffset=\"25%\" text-anchor=\"middle\">· FEEL ·</textPath></text><path class=\"i-b\" d=\"M2 -8a8 8 0 1 0 6 12a6.5 6.5 0 1 1 -6 -12z\"/>",
+  "music": "<path id=\"arc-MUSIC\" d=\"M-14 0a14 14 0 1 1 28 0a14 14 0 1 1 -28 0\" fill=\"none\"/><circle class=\"i-t\" r=\"21\" style=\"stroke-width:1.6\"/><circle class=\"i-t\" r=\"11.2\" style=\"stroke-width:1.1\"/><text class=\"i-txt\" font-size=\"4.4\" font-family=\"Fraunces\" font-weight=\"700\" letter-spacing=\".6\"><textPath href=\"#arc-MUSIC\" startOffset=\"25%\" text-anchor=\"middle\">· MUSIC ·</textPath></text><path class=\"i-t\" style=\"stroke-width:1.8;stroke-linecap:round\" d=\"M-6 3v-4M-2 6v-10M2 4v-7M6 2v-3\"/>",
+  "about": "<path id=\"arc-ABOUT\" d=\"M-14 0a14 14 0 1 1 28 0a14 14 0 1 1 -28 0\" fill=\"none\"/><circle class=\"i-t\" r=\"21\" style=\"stroke-width:1.6\"/><circle class=\"i-t\" r=\"11.2\" style=\"stroke-width:1.1\"/><text class=\"i-txt\" font-size=\"4.4\" font-family=\"Fraunces\" font-weight=\"700\" letter-spacing=\".6\"><textPath href=\"#arc-ABOUT\" startOffset=\"25%\" text-anchor=\"middle\">· ABOUT ·</textPath></text><g transform=\"translate(-8.5 -5.4) scale(.17)\"><path class=\"i-t\" style=\"stroke-width:6\" d=\"M8 46c3-8 5-18 6-24 1 8 0 18 1 24 4-12 8-22 12-24 2 8 0 18 2 24 4-12 9-22 13-24 1 6-1 16 1 22C44 50 60 30 70 18C78 9 92 12 92 20C88 14 72 14 66 26C60 38 64 48 74 48C84 48 90 42 90 34L80 34\"/></g>"
+ },
+ "geometrico": {
+  "think": "<rect class=\"i-s\" x=\"-16\" y=\"0\" width=\"32\" height=\"14\" rx=\"2\"/><circle class=\"i-m\" cy=\"-2\" r=\"11\"/><path class=\"i-t\" style=\"stroke-width:1.6\" d=\"M-16 14h32\"/>",
+  "feel": "<circle class=\"i-b\" r=\"15\"/><circle class=\"i-p\" cx=\"7\" cy=\"-5\" r=\"13\"/><circle class=\"i-m\" cx=\"-9\" cy=\"10\" r=\"2.4\"/>",
+  "music": "<rect class=\"i-s\" x=\"-14\" y=\"-4\" width=\"6\" height=\"18\" rx=\"3\"/><rect class=\"i-b\" x=\"-3\" y=\"-14\" width=\"6\" height=\"28\" rx=\"3\"/><rect class=\"i-m\" x=\"8\" y=\"-8\" width=\"6\" height=\"22\" rx=\"3\"/>",
+  "about": "<circle class=\"i-b\" r=\"16\"/><g transform=\"translate(-17 -11) scale(.34)\"><path class=\"i-t\" stroke=\"#fbf3e2\" style=\"stroke-width:5.2\" d=\"M8 46c3-8 5-18 6-24 1 8 0 18 1 24 4-12 8-22 12-24 2 8 0 18 2 24 4-12 9-22 13-24 1 6-1 16 1 22C44 50 60 30 70 18C78 9 92 12 92 20C88 14 72 14 66 26C60 38 64 48 74 48C84 48 90 42 90 34L80 34\"/></g>"
+ }
+};
+const svg = (FAMILIAS[SITIO.iconos] ?? FAMILIAS.sello)[tipo].replaceAll('id="', `id="${uid}-`).replaceAll('#cA1', `#${uid}-cA1`).replaceAll('#arc-', `#${uid}-arc-`);
 ---
-<svg class="glifo" viewBox="-24 -24 48 48" aria-hidden="true">
-  {tipo === 'think' && (<g>
-    <path class="g-relleno" d="M-18 -10q9-5 18 0q9-5 18 0v22q-9-5-18 0q-9-5-18 0z" />
-    <path class="g-trazo" d="M-18 -10q9-5 18 0q9-5 18 0v22q-9-5-18 0q-9-5-18 0zM0 -10v22" />
-  </g>)}
-  {tipo === 'feel' && (<g>
-    <rect class="g-papel" x="-18" y="-12" width="36" height="24" rx="2" />
-    <path class="g-trazo" d="M-18 -12h36v24h-36zM-18 -12l18 14 18-14" />
-    <circle class="g-sello" cy="4" r="6" />
-  </g>)}
-  {tipo === 'music' && (<g>
-    <path class="g-trazo" d="M-6 10V-12l16-4v20" />
-    <ellipse class="g-tinta" cx="-10" cy="10" rx="6" ry="4.5" />
-    <ellipse class="g-tinta" cx="6" cy="5" rx="6" ry="4.5" />
-    <circle class="g-sello" cx="-10" cy="10" r="2.6" />
-  </g>)}
-  {tipo === 'about' && (<g>
-    <path class="g-tinta" d="M-16 14q0-22 16-22t16 22zM-12 -2l-2-12 9 7zM12 -2l2-12-9 7z" />
-    <circle class="g-ojo" cx="-5" cy="2" r="1.8" /><circle class="g-ojo" cx="5" cy="2" r="1.8" />
-  </g>)}
-</svg>
+<svg class:list={['glifo', `glifo-${SITIO.iconos}`]} viewBox="-24 -24 48 48" aria-hidden="true" set:html={svg} />

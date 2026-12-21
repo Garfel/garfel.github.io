@@ -24,6 +24,10 @@ const actual = lado ?? pagina;
       <svg viewBox="-12 -16 26 30" aria-hidden="true"><path d="M-6 10V-12l16-4v20" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><ellipse cx="-10" cy="10" rx="6" ry="4.5" fill="currentColor"/><ellipse cx="6" cy="5" rx="6" ry="4.5" fill="currentColor"/></svg>
       <span>{sonando}</span>
     </a>
+    <button type="button" class="barra-sonido" data-sonido title="Sound" aria-label="Sound" aria-pressed="false">
+      <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16.5 8.5q2.5 3.5 0 7M19.5 6q4.5 6 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
     <button type="button" class="barra-idioma" data-cambiar-idioma title="Español / English" aria-label="Language">ES</button>
     <button type="button" class="letra-boton" data-letra aria-expanded="false" title="Text size" aria-label="Text size">Aa</button>
     <button data-tema type="button" class="tema" title="Day or night" aria-label="Day or night">
