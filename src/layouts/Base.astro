@@ -102,17 +102,37 @@ const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto
               g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
               o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
             };
-            if (tipo === 'abrir') { ruido(0.16, 2200, 0.05, 0.7); tono(520, 780, 0.12, 0.015); }
-            else if (tipo === 'cerrar') { ruido(0.12, 1100, 0.045, 0.7); tono(620, 380, 0.1, 0.012); }
-            else if (tipo === 'minimizar') { ruido(0.2, 900, 0.04, 0.6); tono(560, 300, 0.18, 0.01); }
-            else if (tipo === 'sello') { tono(120, 48, 0.22, 0.28); ruido(0.06, 500, 0.12, 0.5); }
-            else if (tipo === 'toque') { tono(880, 880, 0.05, 0.02, 'triangle'); }
+            // Cada sonido tiene varias versiones casi iguales; se elige una al azar (nunca la misma dos veces seguidas)
+            // y cada vez cambia un poquito de tono y de volumen, para que no suene siempre igual.
+            const VARIANTES = {
+              abrir: [[2200, 520, 780], [2450, 560, 820], [2000, 500, 760], [2320, 540, 860], [2100, 590, 800]],
+              cerrar: [[1100, 620, 380], [1200, 660, 400], [1000, 600, 360], [1150, 700, 420], [1050, 640, 370]],
+              minimizar: [[900, 560, 300], [960, 600, 320], [840, 540, 290], [1000, 580, 280]],
+              toque: [[880], [930], [840], [990], [910]],
+              sello: [[120, 48, 500], [112, 44, 540], [128, 52, 470], [118, 46, 520]],
+              ronroneo: [[26, 180], [24, 170], [28, 190], [25, 200]],
+            };
+            const lista = VARIANTES[tipo];
+            if (!lista) return;
+            const ultima = (window.barroUltimo ||= {});
+            let i = Math.floor(Math.random() * lista.length);
+            if (lista.length > 1 && i === ultima[tipo]) i = (i + 1 + Math.floor(Math.random() * (lista.length - 1))) % lista.length;
+            ultima[tipo] = i;
+            const k = 1 + (Math.random() - 0.5) * 0.08; // tono
+            const m = 1 + (Math.random() - 0.5) * 0.3; // volumen
+            const [a1, a2, a3] = lista[i].map((x) => x * k);
+            if (tipo === 'abrir') { ruido(0.15 + Math.random() * 0.03, a1, 0.05 * m, 0.7); tono(a2, a3, 0.12, 0.015 * m); }
+            else if (tipo === 'cerrar') { ruido(0.11 + Math.random() * 0.03, a1, 0.045 * m, 0.7); tono(a2, a3, 0.1, 0.012 * m); }
+            else if (tipo === 'minimizar') { ruido(0.19 + Math.random() * 0.03, a1, 0.04 * m, 0.6); tono(a2, a3, 0.18, 0.01 * m); }
+            else if (tipo === 'sello') { tono(a1, a2, 0.22, 0.28 * m); ruido(0.06, a3, 0.12 * m, 0.5); }
+            else if (tipo === 'toque') { tono(a1, a1, 0.045 + Math.random() * 0.015, 0.02 * m, 'triangle'); }
             else if (tipo === 'ronroneo') {
-              // Un ronroneo: ruido grave que late unas 26 veces por segundo.
-              const g = ruido(1.1, 180, 0.22, 0.6, 'lowpass');
+              // Un ronroneo: ruido grave que late unas 25 veces por segundo.
+              const dur = 1 + Math.random() * 0.3;
+              const g = ruido(dur, a2, 0.22 * m, 0.6, 'lowpass');
               const lfo = ctx.createOscillator(), prof = ctx.createGain();
-              lfo.frequency.value = 26; prof.gain.value = 0.18 * v;
-              lfo.connect(prof).connect(g.gain); lfo.start(t); lfo.stop(t + 1.1);
+              lfo.frequency.value = a1; prof.gain.value = 0.18 * v * m;
+              lfo.connect(prof).connect(g.gain); lfo.start(t); lfo.stop(t + dur);
             }
           } catch {}
         };
