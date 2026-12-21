@@ -968,3 +968,13 @@ html[data-vol='0'] .barra-sonido .onda1, html[data-vol='0'] .barra-sonido .onda2
 
 /* --- El genio: mientras la ventana sale o se escurre, sin sombra (el recorte la cortaría) ---- */
 .ventana.en-genio { box-shadow: none !important; will-change: transform, clip-path; }
+
+/* --- Varias ventanas minimizadas: numerito en el icono y pila de tarjetas ----------------- */
+.dock a .cuenta { position: absolute; top: -.35rem; right: -.1rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; border-radius: 1rem; background: var(--barro); color: #fff8ee; font: 600 .68rem/1.15rem var(--sans, system-ui); text-align: center; box-shadow: 0 0 0 2px var(--papel, #f6eedd); pointer-events: none; }
+.pila { position: fixed; z-index: 60; display: grid; gap: .45rem; width: min(17rem, calc(100vw - 16px)); padding: .15rem 0 .3rem; }
+.pila::after { content: ''; position: absolute; bottom: -.55rem; left: calc(var(--pico) - .5rem); border: .5rem solid transparent; border-top-color: var(--linea); border-bottom: 0; opacity: .6; }
+.pila-carta { all: unset; box-sizing: border-box; display: block; padding: .7rem .95rem .75rem; border: 1.5px solid var(--linea); border-radius: 10px 12px 9px 11px; background: var(--papel-2); color: var(--fuerte); box-shadow: 0 10px 22px -12px #3a241466; transform: rotate(var(--giro)); cursor: pointer; transition: transform .2s cubic-bezier(.3,1.6,.5,1), border-color .2s; }
+.pila-carta:hover, .pila-carta:focus-visible { transform: rotate(0deg) translateY(-2px); border-color: var(--barro); }
+.pila-titulo { display: block; font-family: var(--serif, Georgia, serif); font-size: .95rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pila-todas { all: unset; justify-self: center; padding: .3rem .6rem; font-size: .8rem; color: var(--suave); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.pila-todas:hover, .pila-todas:focus-visible { color: var(--barro); }

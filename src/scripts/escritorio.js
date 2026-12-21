@@ -254,6 +254,13 @@
       const suyas = todas().filter((v) => v.dataset.app === app);
       a.classList.toggle('abierta', suyas.length > 0);
       a.classList.toggle('dormida', suyas.length > 0 && suyas.every((v) => v.classList.contains('minimizada')));
+      // Cuántas de esta app están minimizadas: con dos o más, un numerito en el icono.
+      const n = suyas.filter((v) => v.classList.contains('minimizada')).length;
+      let c = a.querySelector('.cuenta');
+      if (n > 1) {
+        if (!c) { c = document.createElement('span'); c.className = 'cuenta'; c.setAttribute('aria-hidden', 'true'); a.append(c); }
+        c.textContent = n;
+      } else c?.remove();
       if (f && f.dataset.app === app) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
     document.querySelectorAll('.barra-menu a[data-app]').forEach((a) => {
@@ -456,6 +463,7 @@
     sonar('minimizar');
     const listo = () => {
       v.classList.add('minimizada');
+      v.dataset.dormida = Date.now();
       v.setAttribute('aria-hidden', 'true');
       v.getAnimations?.().forEach((a) => a.cancel());
       const f = frente();
@@ -486,13 +494,67 @@
 
   // Una app del dock o del menú: si tiene ventanas minimizadas, regresan; si su ventana está
   // enfrente, se minimiza; si está detrás, pasa al frente; y si no está, se abre.
+  // Varias ventanas minimizadas de la misma app: al tocar su icono sale una pila de tarjetas
+  // arriba del dock, una por ventana, y se regresa solo la que tocas.
+  let pila = null;
+  const cerrarPila = (rapido = false) => {
+    if (!pila) return;
+    const p = pila; pila = null;
+    document.removeEventListener('pointerdown', fueraDePila, true);
+    if (rapido || quieto || !p.animate) return p.remove();
+    p.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(6px)' }], { duration: 140, easing: 'ease-in' }).finished.then(() => p.remove(), () => p.remove());
+  };
+  const fueraDePila = (ev) => { if (pila && !pila.contains(ev.target) && !ev.target.closest?.('.dock a')) cerrarPila(); };
+  const nombreDe = (v) => (v.querySelector('.ventana-titulo')?.textContent || v.dataset.doc || '').replace(/\s*·\s*Mariano Garfel$/, '').trim();
+  const abrirPila = (a, dormidas) => {
+    const misma = pila && pila.dataset.app === (a.dataset.app || a.dataset.dock);
+    cerrarPila(true);
+    if (misma) return;
+    const en = idiomaActual() === 'en';
+    pila = document.createElement('div');
+    pila.className = 'pila';
+    pila.dataset.app = a.dataset.app || a.dataset.dock;
+    pila.setAttribute('role', 'menu');
+    pila.setAttribute('aria-label', en ? 'Minimized windows' : 'Ventanas minimizadas');
+    // La más reciente queda abajo, junto al dock.
+    const orden = [...dormidas].sort((x, y) => (+x.dataset.dormida || 0) - (+y.dataset.dormida || 0));
+    orden.forEach((v, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pila-carta'; b.setAttribute('role', 'menuitem');
+      b.style.setProperty('--giro', `${((i * 7) % 5 - 2) * 0.6}deg`);
+      const t = document.createElement('span'); t.className = 'pila-titulo'; t.textContent = nombreDe(v) || (en ? 'Window' : 'Ventana');
+      b.append(t);
+      b.addEventListener('click', () => { cerrarPila(true); restaurar(v); });
+      pila.append(b);
+    });
+    const todas_ = document.createElement('button');
+    todas_.type = 'button'; todas_.className = 'pila-todas'; todas_.setAttribute('role', 'menuitem');
+    todas_.textContent = en ? 'Bring them all back' : 'Regresar todas';
+    todas_.addEventListener('click', () => { cerrarPila(true); orden.forEach(restaurar); });
+    pila.append(todas_);
+    document.body.append(pila);
+    const r = (a.querySelector('.dock-icono') || a).getBoundingClientRect();
+    const w = pila.offsetWidth;
+    const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    pila.style.left = x + 'px';
+    pila.style.bottom = Math.round(innerHeight - r.top + 12) + 'px';
+    pila.style.setProperty('--pico', Math.round(r.left + r.width / 2 - x) + 'px');
+    sonar('toque');
+    if (!quieto && pila.animate) [...pila.children].reverse().forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(14px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 45, easing: 'cubic-bezier(.2,.8,.3,1.2)', fill: 'backwards' }));
+    pila.querySelector('button')?.focus({ preventScroll: true });
+    setTimeout(() => document.addEventListener('pointerdown', fueraDePila, true), 0);
+  };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarPila(); });
+  addEventListener('resize', () => cerrarPila(true));
+
   const usarApp = (a) => {
     const app = a.dataset.app || a.dataset.dock;
     const url = new URL(a.getAttribute('href'), location.href).pathname;
     const suyas = todas().filter((v) => v.dataset.app === app);
     const dormidas = suyas.filter((v) => v.classList.contains('minimizada'));
     const f = frente();
-    if (dormidas.length) { dormidas.forEach(restaurar); return; }
+    if (dormidas.length > 1) return abrirPila(a, dormidas);
+    if (dormidas.length) return restaurar(dormidas[0]);
     const casa = deUrl(url);
     if (casa && f === casa && a.closest('.dock')) return minimizar(casa);
     if (casa) return enfocar(casa);
