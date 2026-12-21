@@ -4,7 +4,7 @@
 import { SITIO } from '../sitio';
 const insta = SITIO.redes.find((r) => r.nombre === 'Instagram');
 ---
-<div class="entrada" role="dialog" aria-modal="true" aria-labelledby="entrada-titulo" hidden>
+<div class="pase-entrada" role="dialog" aria-modal="true" aria-labelledby="entrada-titulo" hidden>
   <div class="pase">
     <div class="pase-banda">
       <span class="pase-hoyo" aria-hidden="true"></span>
@@ -45,7 +45,7 @@ const insta = SITIO.redes.find((r) => r.nombre === 'Instagram');
 <script is:inline>
   {
     const raiz = document.documentElement;
-    const caja = document.querySelector('.entrada');
+    const caja = document.querySelector('.pase-entrada');
     if (caja && raiz.classList.contains('por-entrar')) {
       caja.hidden = false;
       const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;

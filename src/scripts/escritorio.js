@@ -431,7 +431,7 @@
   document.addEventListener('click', (ev) => {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     const a = ev.target.closest && ev.target.closest('a[href]');
-    if (!a || a.target === '_blank' || a.hasAttribute('download') || a.closest('.entrada')) return;
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || a.closest('.pase-entrada')) return;
     if (a.closest('.iconos-app')) return; // los iconos del escritorio tienen sus propias reglas
     const v = a.closest('.ventana');
     if (a.matches('[data-cerrar]')) { ev.preventDefault(); return cerrar(v); }
@@ -802,7 +802,7 @@
     if (ev.key !== 'Escape') return;
     if (botonesPanel.some((b) => b.getAttribute('aria-expanded') === 'true')) return cerrarPaneles();
     const f = frente();
-    if (f && !document.querySelector('.entrada:not([hidden])')) cerrar(f);
+    if (f && !document.querySelector('.pase-entrada:not([hidden])')) cerrar(f);
   });
   // Elegir un idioma en un texto (ES / EN) también cambia la preferencia.
   document.addEventListener('click', (e) => {

@@ -505,18 +505,18 @@ html[data-vt='hoja-atras']::view-transition-new(hoja) { animation: 480ms 120ms c
 html.abriendo::view-transition-new(root), html.abriendo::view-transition-old(root) { animation-duration: .15s; }
 
 /* --- Pase de visitante (primera visita) ---------------------------------------------- */
-.entrada {
+.pase-entrada {
   position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 1rem;
   padding: calc(var(--arriba) + 1rem) 1rem calc(var(--abajo) + 1rem);
   background: color-mix(in srgb, #2a1a12 30%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   overflow-y: auto; transition: background .7s, backdrop-filter .7s, -webkit-backdrop-filter .7s;
 }
-.entrada[hidden] { display: none; }
-.entrada > .pase { margin-top: auto; }
-.entrada > .entrada-pista { margin-bottom: auto; }
-html:not(.por-entrar) .entrada { display: none; }
+.pase-entrada[hidden] { display: none; }
+.pase-entrada > .pase { margin-top: auto; }
+.pase-entrada > .entrada-pista { margin-bottom: auto; }
+html:not(.por-entrar) .pase-entrada { display: none; }
 html.por-entrar body { overflow: hidden; }
-.entrada.volando { background: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+.pase-entrada.volando { background: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
 .pase {
   width: min(48rem, 100%); background: var(--papel); color: var(--texto);
   border: 2.4px solid var(--borde); border-radius: 18px 22px 16px 20px / 20px 16px 22px 18px; box-shadow: 6px 18px 40px -8px #2a160a88;
