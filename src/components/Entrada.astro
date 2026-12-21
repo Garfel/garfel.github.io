@@ -1,0 +1,85 @@
+---
+// El pase de visitante: solo en la primera visita. Dice dónde estás y qué hay, y los dos sellos
+// eligen el idioma y te dejan entrar. Al sellar, la tarjeta vuela al dock y se queda como «About».
+import { SITIO } from '../sitio';
+const insta = SITIO.redes.find((r) => r.nombre === 'Instagram');
+---
+<div class="entrada" role="dialog" aria-modal="true" aria-labelledby="entrada-titulo" hidden>
+  <div class="pase">
+    <div class="pase-banda">
+      <span class="pase-hoyo" aria-hidden="true"></span>
+      <p id="entrada-titulo" class="pase-titulo"><span lang="es">Pase de visitante</span> <span class="pase-en" lang="en">Visitor pass</span></p>
+      <p class="pase-numero" aria-hidden="true">No. 0001</p>
+    </div>
+    <div class="pase-cuerpo">
+      <svg class="pase-mapa" viewBox="0 0 300 220" aria-hidden="true">
+        <rect x="2" y="2" width="296" height="216" rx="10" class="m-papel" />
+        <path d="M2 150q75-40 150-14t146-24" class="m-rio" />
+        <rect x="12" y="12" width="276" height="12" rx="3" class="m-linea" />
+        <rect x="128" y="36" width="148" height="112" rx="6" class="m-ventana" />
+        <rect x="136" y="44" width="54" height="9" rx="4.5" class="m-barro" />
+        <circle cx="26" cy="52" r="9" class="m-ventana" /><circle cx="26" cy="82" r="9" class="m-ventana" /><circle cx="26" cy="112" r="9" class="m-ventana" />
+        <rect x="90" y="184" width="120" height="20" rx="10" class="m-ventana" />
+        <path d="M72 138c-14-18-14-30 0-30s14 12 0 30z" class="m-pin" /><circle cx="72" cy="119" r="4" class="m-papel" />
+        <text x="86" y="168" class="m-mano">tú estás aquí · you are here</text>
+      </svg>
+      <dl class="pase-datos">
+        <dt>Lugar <span>· Place</span></dt>
+        <dd><span lang="es">el escritorio de {SITIO.nombre}</span><small lang="en">{SITIO.nombre}’s desktop</small></dd>
+        <dt>Qué hay <span>· What’s here</span></dt>
+        <dd><span lang="es">Think, lo que pienso · Feel, lo que siento · Music, lo que escucho</span><small lang="en">what I think, what I feel, what I listen to</small></dd>
+        <dt>Hecho en <span>· Made in</span></dt>
+        <dd><span lang="es">Mexicali, a mano</span><small lang="en">Mexicali, by hand</small></dd>
+      </dl>
+    </div>
+    <div class="pase-pie">
+      {insta && <a class="pase-red" href={insta.enlace} target="_blank" rel="noopener">@{insta.usuario}</a>}
+      <div class="sellos">
+        <button type="button" class="sello" data-entrar="es" lang="es"><span class="sello-dice">Entrar</span><span class="sello-sub">en español</span></button>
+        <button type="button" class="sello sello-en" data-entrar="en" lang="en"><span class="sello-dice">Enter</span><span class="sello-sub">in English</span></button>
+      </div>
+    </div>
+  </div>
+  <p class="entrada-pista"><span lang="es">Elige un sello para entrar</span> · <span lang="en">Pick a stamp to come in</span></p>
+</div>
+<script is:inline>
+  {
+    const raiz = document.documentElement;
+    const caja = document.querySelector('.entrada');
+    if (caja && raiz.classList.contains('por-entrar')) {
+      caja.hidden = false;
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pase = caja.querySelector('.pase');
+      caja.querySelector('.sello').focus({ preventScroll: true });
+      caja.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-entrar]');
+        if (!b || caja.classList.contains('sellado')) return;
+        const idioma = b.dataset.entrar;
+        try { localStorage.setItem('idioma', idioma); localStorage.setItem('entrado', '1'); } catch {}
+        raiz.dataset.idioma = idioma;
+        b.classList.add('estampado');
+        caja.classList.add('sellado');
+        // Hacia dónde vuela la tarjeta: el icono de About en el dock.
+        const destino = document.querySelector('.dock a[data-dock="about"] .dock-icono');
+        if (destino && !quieto) {
+          const r = pase.getBoundingClientRect(), d = destino.getBoundingClientRect();
+          pase.style.setProperty('--vx', (d.left + d.width / 2 - (r.left + r.width / 2)) + 'px');
+          pase.style.setProperty('--vy', (d.top + d.height / 2 - (r.top + r.height / 2)) + 'px');
+        }
+        const terminar = () => {
+          caja.hidden = true;
+          raiz.classList.remove('por-entrar');
+          destino?.closest('a')?.classList.add('recibe');
+          dispatchEvent(new Event('idioma-elegido'));
+          const alt = document.querySelector('link[rel="alternate"][hreflang="' + idioma + '"]');
+          if (alt && new URL(alt.href, location.href).pathname !== location.pathname) location.replace(new URL(alt.href, location.href).pathname);
+          else if (raiz.dataset.paginaIdioma !== idioma && document.querySelector('[data-v], [data-alt-href]')) location.reload();
+          else { const bi = document.querySelector('[data-cambiar-idioma]'); if (bi) bi.textContent = idioma.toUpperCase(); }
+        };
+        if (quieto) return terminar();
+        setTimeout(() => caja.classList.add('volando'), 520);
+        setTimeout(terminar, 1350);
+      });
+    }
+  }
+</script>

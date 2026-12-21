@@ -9,7 +9,7 @@ const items = [
   ['think', 'Think', ruta('think/')],
   ['feel', 'Feel', ruta('feel/')],
   ['music', 'Music', ruta('music/')],
-  ['about', 'About', ruta()],
+  ['about', 'About', ruta('about/')],
 ] as const;
 ---
 <nav class="dock" aria-label="Dock">
@@ -26,7 +26,7 @@ const items = [
   </button>
   <ul>
     {items.map(([k, n, h]) => (
-      <li><a href={h} aria-current={actual === k ? 'page' : undefined}><span class="dock-icono"><Icono tipo={k} /></span><span class="dock-nombre">{n}</span></a></li>
+      <li><a href={h} data-dock={k} aria-current={actual === k ? 'page' : undefined}><span class="dock-icono"><Icono tipo={k} /></span><span class="dock-nombre">{n}</span></a></li>
     ))}
   </ul>
 </nav>

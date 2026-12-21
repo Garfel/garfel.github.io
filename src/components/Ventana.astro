@@ -8,8 +8,8 @@ const { titulo, clase = '', etiqueta, cerrar = ruta(), activa = true } = Astro.p
   <div class="ventana-barra">
     <span class="ventana-titulo">{titulo}</span>
     <span class="ventana-botones" aria-hidden={cerrar ? undefined : 'true'}>
-      <span class="vb vb-min" aria-hidden="true"></span>
-      {cerrar ? <a class="vb vb-cerrar" href={cerrar} aria-label="Close window"></a> : <span class="vb vb-cerrar" aria-hidden="true"></span>}
+      {cerrar ? <a class="vb vb-min" href={ruta()} aria-label="Minimize to the desktop" data-minimizar></a> : <span class="vb vb-min" aria-hidden="true"></span>}
+      {cerrar ? <a class="vb vb-cerrar" href={cerrar} aria-label="Close window" data-cerrar></a> : <span class="vb vb-cerrar" aria-hidden="true"></span>}
     </span>
   </div>
   <div class="ventana-cuerpo"><slot /></div>

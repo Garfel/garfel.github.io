@@ -1,0 +1,46 @@
+---
+// About me: quién soy, qué es este escritorio y dónde encontrarme.
+// Para agregar algo, suma una sección dentro de la ventana o una red en src/sitio.ts.
+import Base from '../../layouts/Base.astro';
+import Ventana from '../../components/Ventana.astro';
+import Marca from '../../components/Marca.astro';
+import Icono from '../../components/Icono.astro';
+import { SITIO } from '../../sitio';
+import { ruta } from '../../utils';
+const [frase, ...resto] = SITIO.presentacion.split(/(?<=\.)\s+/);
+const lugares = [
+  ['think', 'Think', 'Essays and research: what I think, slowly, with sources.', ruta('think/')],
+  ['feel', 'Feel', 'Poems and private notes: what I feel. It has a lock.', ruta('feel/')],
+  ['music', 'Music', 'My playlists: what I listen to while I read and write.', ruta('music/')],
+] as const;
+---
+<Base titulo="About me" pagina="about">
+  <Ventana titulo="About me" clase="ventana-sobre">
+    <div class="sobre">
+      <div class="sobre-cabeza">
+        <span class="sobre-firma"><Marca /></span>
+        <div>
+          <h1>{SITIO.nombre}</h1>
+          <p class="sobre-lugar">Mexicali, Baja California</p>
+        </div>
+      </div>
+      <p class="bio">{frase}</p>
+      {resto.length > 0 && <p class="bio-eco">{resto.join(' ')}</p>}
+
+      <h2>What this is</h2>
+      <p class="sobre-texto">A desktop instead of a blog: each window holds something I made by hand.</p>
+      <ul class="sobre-lugares">
+        {lugares.map(([k, n, d, h]) => (
+          <li><a href={h}><span class="icono-barro"><Icono tipo={k} /></span><span class="sl-texto"><strong>{n}</strong><span>{d}</span></span></a></li>
+        ))}
+      </ul>
+
+      <h2>Find me</h2>
+      <ul class="redes">
+        {SITIO.redes.map((r) => (
+          <li><a href={r.enlace} target="_blank" rel="noopener me"><span class="red-nombre">{r.nombre}</span><span class="red-usuario">@{r.usuario}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </Ventana>
+</Base>

@@ -14,6 +14,7 @@ import Barra from '../components/Barra.astro';
 import Dock from '../components/Dock.astro';
 import Letra from '../components/Letra.astro';
 import Idioma from '../components/Idioma.astro';
+import Entrada from '../components/Entrada.astro';
 import { SITIO } from '../sitio';
 import { ruta, type Lado } from '../utils';
 
@@ -69,7 +70,17 @@ const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto
             const u = new URL(alt.href);
             if (u.pathname !== location.pathname) { location.replace(u.pathname + location.hash); return; }
           }
-        } else if (raiz.dataset.portada) raiz.classList.add('elegir-idioma');
+        }
+        // Primera visita: el pase de visitante (ver Entrada.astro). Quien ya eligió idioma ya entró antes.
+        let entrado = null;
+        try { entrado = localStorage.getItem('entrado') || localStorage.getItem('idioma'); } catch {}
+        if (!entrado) raiz.classList.add('por-entrar');
+        // Abrir una ventana: crece desde donde se tocó (lo guarda el clic de la página anterior).
+        try {
+          const a = JSON.parse(sessionStorage.getItem('abrir'));
+          sessionStorage.removeItem('abrir');
+          if (a && !matchMedia('(prefers-reduced-motion: reduce)').matches) { raiz.classList.add('abriendo'); raiz.dataset.abrirX = a[0]; raiz.dataset.abrirY = a[1]; raiz.dataset.abrirDesde = a[2] || ''; }
+        } catch {}
         let t = null;
         try { t = localStorage.getItem('tema'); } catch {}
         raiz.classList.toggle('oscuro', t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches);
@@ -105,7 +116,8 @@ const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto
       <slot />
     </main>
     <Dock lado={lado} pagina={pagina} />
-    <Idioma portada={portada} />
+    <Idioma />
+    <Entrada />
     <Letra />
     <div class="velo" aria-hidden="true"></div>
     <script is:inline>
@@ -153,6 +165,30 @@ const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto
           const alt = document.querySelector('link[rel="alternate"][hreflang="' + nuevo + '"]');
           if (alt && new URL(alt.href).pathname !== location.pathname) location.href = new URL(alt.href).pathname;
           else location.reload();
+        });
+
+        // Ventanas que se abren y se cierran.
+        if (raiz.classList.contains('abriendo')) {
+          const x = +raiz.dataset.abrirX, y = +raiz.dataset.abrirY;
+          document.querySelectorAll('main .ventana').forEach((v, i) => {
+            const r = v.getBoundingClientRect();
+            v.style.transformOrigin = `${Math.round(x - r.left)}px ${Math.round(y - r.top)}px`;
+            v.style.animationDelay = i * 70 + 'ms';
+          });
+          setTimeout(() => raiz.classList.remove('abriendo'), 900);
+        }
+        document.addEventListener('click', (ev) => {
+          const a = ev.target.closest && ev.target.closest('a[href]');
+          if (!a || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0 || a.target === '_blank') return;
+          const u = new URL(a.href, location.href);
+          if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
+          const cierra = a.matches('[data-cerrar], [data-minimizar]');
+          try { if (!cierra) sessionStorage.setItem('abrir', JSON.stringify([Math.round(ev.clientX), Math.round(ev.clientY)])); } catch {}
+          if (!cierra || quieto) return;
+          ev.preventDefault();
+          const v = a.closest('.ventana');
+          v.classList.add(a.matches('[data-minimizar]') ? 'minimizando' : 'cerrando');
+          setTimeout(() => { location.href = a.href; }, 260);
         });
 
         // El gato: al tocarlo se despierta un momento.

@@ -37,11 +37,11 @@
     // Primera visita: en la portada, justo cuando termina de dibujarse la firma;
     // en cualquier otra página, al poco de entrar. La letra de la página es la vista previa.
     if (!guardada) {
-      const portada = !!document.querySelector('.portada');
+      const portada = false;
       const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const empezar = () => setTimeout(() => { if (!guardada && panel.hidden) abrir(); }, quieto ? 400 : portada ? 2600 : 1200);
       // Si primero hay que elegir el idioma, el tamaño viene después de la firma.
-      if (raiz.classList.contains('elegir-idioma')) addEventListener('idioma-elegido', empezar, { once: true }); else empezar();
+      if (raiz.classList.contains('por-entrar')) addEventListener('idioma-elegido', empezar, { once: true }); else empezar();
     }
   }
 </script>
