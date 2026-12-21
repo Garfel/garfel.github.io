@@ -14,6 +14,17 @@
   const inicio = new URL(document.querySelector('.barra-firma').getAttribute('href'), location.href).pathname;
   const tituloInicio = document.querySelector('meta[property="og:site_name"]')?.content || document.title;
   const sonar = (t) => window.barroSonido && window.barroSonido(t);
+  // Una dirección es una ventana si termina en «/» (o en «index.html» en la vista previa privada).
+  const esPagina = (u) => u.pathname.endsWith('/') || u.pathname.endsWith('/index.html');
+  // Los enlaces relativos (en la vista previa privada) se fijan a la dirección de su propia página,
+  // porque la dirección del navegador cambia al abrir ventanas.
+  const fijarEnlaces = (raizDom, base) => raizDom.querySelectorAll('a[href]').forEach((a) => {
+    const h = a.getAttribute('href');
+    if (!h || /^(#|[a-z]+:|\/)/i.test(h)) return;
+    const u = new URL(h, base);
+    a.setAttribute('href', u.pathname + u.search + u.hash);
+  });
+  fijarEnlaces(document, location.href);
   const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const leer = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   let z = 20;
@@ -25,7 +36,7 @@
       const pref = raiz.dataset.idioma;
       v.querySelectorAll('.lista-think a[data-alt-href]').forEach((a) => {
         if (!a.dataset.hrefOrig) a.dataset.hrefOrig = a.getAttribute('href');
-        a.setAttribute('href', pref && a.dataset.altIdioma === pref ? a.dataset.altHref : a.dataset.hrefOrig);
+        a.setAttribute('href', pref && a.dataset.altIdioma === pref ? new URL(a.dataset.altHref, location.origin + (v.dataset.url || location.pathname)).pathname : a.dataset.hrefOrig);
       });
     },
     // Un texto: barra de lectura, enlaces externos en otra pestaña, anclas, índice y compartir.
@@ -133,7 +144,8 @@
           const t = a.querySelector('.titulo, span[lang]');
           if (t) { t.textContent = datos.piezas[x].titulo; t.lang = pref; }
         });
-        caja.classList.toggle('acomodar', !pieza && !listaVista);
+        // Junto a cada título, cuánto se tarda en leer (venía escondido para lectores de pantalla).
+        caja.querySelectorAll('.lista-feel .sr').forEach((x) => { x.className = 'largo'; x.textContent = x.textContent.replace(/^[,\s]+/, ''); });
         if (!pieza) listaVista = true;
         v.dataset.doc = pieza ? pieza.titulo + ' · Mariano Garfel' : 'Feel · Mariano Garfel';
         if (v === frente()) document.title = v.dataset.doc;
@@ -170,17 +182,25 @@
         const destino = caja.querySelector(dx < 0 ? '.hojas [rel=next]' : '.hojas [rel=prev]');
         if (destino) { enfocar(v); location.hash = destino.getAttribute('href'); }
       }, { passive: true });
+      // Escribir la contraseña suena como un teclado (cada tecla un poco distinta), si la bocina está prendida.
+      form.querySelector('input[name=clave]').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') return;
+        sonar(e.key === 'Backspace' ? 'tecla-borrar' : e.key === ' ' ? 'tecla-espacio' : 'tecla');
+      });
       form.addEventListener('submit', async (ev) => {
         ev.preventDefault();
         error.hidden = true;
-        const campo = form.clave;
+        const campo = form.querySelector('input[name=clave]');
         try {
           const k = await derivar(campo.value);
           await abrirLlave(k);
           try { sessionStorage.setItem('feel-llave', deB64(await crypto.subtle.exportKey('raw', k))); } catch {}
           campo.value = '';
           await mostrar();
-        } catch { error.hidden = false; campo.select(); }
+        } catch {
+          error.hidden = false; campo.select();
+          if (!quieto) form.querySelector('.candado-fila').animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 320 });
+        }
       });
       (async () => {
         let guardada = null;
@@ -194,7 +214,11 @@
       })();
     },
   };
-  const correr = (v) => { const f = iniciar[v.dataset.tipo]; if (f) try { f(v); } catch (e) { console.error(e); } };
+  const ponerAsas = (v) => {
+    if (v.querySelector('.asa')) return;
+    ['e', 's', 'w', 'se', 'sw'].forEach((d) => { const a = document.createElement('span'); a.className = 'asa asa-' + d; a.dataset.asa = d; a.setAttribute('aria-hidden', 'true'); v.append(a); });
+  };
+  const correr = (v) => { ponerAsas(v); const f = iniciar[v.dataset.tipo]; if (f) try { f(v); } catch (e) { console.error(e); } };
 
   /* ---------- Ventanas ---------------------------------------------------------------- */
   const todas = () => [...capa.querySelectorAll('.ventana:not(.cerrando)')];
@@ -207,7 +231,7 @@
     try {
       sessionStorage.setItem('escritorio', JSON.stringify(todas().sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0)).map((v) => ({
         url: v.dataset.url, hash: v.dataset.hash || '', min: v.classList.contains('minimizada') ? 1 : 0,
-        x: v.style.getPropertyValue('--x'), y: v.style.getPropertyValue('--y'), max: v.classList.contains('maxima') ? 1 : 0,
+        x: v.style.getPropertyValue('--x'), y: v.style.getPropertyValue('--y'), max: v.classList.contains('maxima') ? 1 : 0, w: v.style.width, h: v.style.height,
       }))));
     } catch {}
   };
@@ -245,7 +269,7 @@
 
   // Dónde aparece una ventana nueva: al centro, y cada una un poco más abajo y a la derecha que la anterior.
   const colocar = (v, guardado) => {
-    if (guardado && guardado.x) { v.style.setProperty('--x', guardado.x); v.style.setProperty('--y', guardado.y); return; }
+    if (guardado && guardado.x) { v.style.setProperty('--x', guardado.x); v.style.setProperty('--y', guardado.y); if (guardado.w) v.style.width = guardado.w; if (guardado.h) { v.style.height = guardado.h; v.style.maxHeight = 'none'; } return; }
     const W = capa.clientWidth, w = v.offsetWidth;
     const n = visibles().filter((x) => x !== v).length;
     const x = Math.max(12, Math.round((W - w) / 2 + Math.min(n, 5) * 26 - (n ? 40 : 0)));
@@ -319,6 +343,7 @@
     raiz.classList.remove('cargando');
     if (deUrl(url)) return deUrl(url);
     const v = document.importNode(carga.v, true);
+    fijarEnlaces(v, location.origin + url);
     prepararNueva(v, carga);
     v.dataset.url = url;
     if (guardado && guardado.hash) v.dataset.hash = guardado.hash;
@@ -413,7 +438,8 @@
     if (a.matches('[data-minimizar]')) { ev.preventDefault(); return minimizar(v); }
     if (a.matches('[data-escritorio]')) { ev.preventDefault(); visibles().forEach(minimizar); return; }
     const u = new URL(a.href, location.href);
-    if (u.origin !== location.origin || !u.pathname.endsWith('/')) return;
+    if (a.getAttribute('href').startsWith('#')) return; // anclas dentro de una ventana (y las hojas de Feel)
+    if (u.origin !== location.origin || !esPagina(u)) return;
     if (u.pathname === location.pathname && u.hash) return; // anclas dentro de la misma ventana
     ev.preventDefault();
     if (a.matches('[data-dock], .barra-menu a, .barra-sonando')) return usarApp(a);
@@ -426,7 +452,7 @@
     const a = ev.target.closest && ev.target.closest('a[href]');
     if (!a || a.target === '_blank') return;
     const u = new URL(a.href, location.href);
-    if (u.origin === location.origin && u.pathname.endsWith('/') && u.pathname !== inicio && !deUrl(u.pathname)) traer(u.pathname).catch(() => {});
+    if (u.origin === location.origin && esPagina(u) && u.pathname !== inicio && !deUrl(u.pathname)) traer(u.pathname).catch(() => {});
   });
 
   // Tocar una ventana la trae al frente.
@@ -434,6 +460,38 @@
     const v = ev.target.closest('.ventana');
     if (v && v !== frente()) enfocar(v);
   }, true);
+
+  // Cambiar el tamaño de una ventana desde sus orillas o sus esquinas de abajo (en computadora).
+  capa.addEventListener('pointerdown', (ev) => {
+    const asa = ev.target.closest('.asa');
+    if (!asa || ev.button !== 0 || angosto()) return;
+    ev.preventDefault();
+    const v = asa.closest('.ventana');
+    enfocar(v);
+    v.classList.remove('maxima');
+    const d = asa.dataset.asa;
+    const r = v.getBoundingClientRect(), c = capa.getBoundingClientRect();
+    const x0 = ev.clientX, y0 = ev.clientY;
+    v.classList.add('arrastrando', 'redimensionando');
+    v.style.setProperty('--x', Math.round(r.left - c.left) + 'px');
+    v.style.setProperty('--y', Math.round(r.top - c.top) + 'px');
+    const mover = (e) => {
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      let w = r.width, h = r.height, x = r.left - c.left;
+      if (d.includes('e')) w = Math.min(c.width - x - 6, Math.max(320, r.width + dx));
+      if (d.includes('w')) { w = Math.min(r.right - c.left - 6, Math.max(320, r.width - dx)); x = r.right - c.left - w; }
+      if (d.includes('s')) h = Math.min(c.height - (r.top - c.top) - 8, Math.max(200, r.height + dy));
+      v.style.width = Math.round(w) + 'px';
+      v.style.setProperty('--x', Math.round(x) + 'px');
+      if (d.includes('s')) { v.style.height = Math.round(h) + 'px'; v.style.maxHeight = 'none'; }
+    };
+    const soltar = () => {
+      removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); removeEventListener('pointercancel', soltar);
+      v.classList.remove('arrastrando', 'redimensionando');
+      guardarSesion();
+    };
+    addEventListener('pointermove', mover); addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+  });
 
   // Arrastrar una ventana por su barra (en computadora). Doble clic en la barra: grande o normal.
   capa.addEventListener('pointerdown', (ev) => {
@@ -463,7 +521,9 @@
   capa.addEventListener('dblclick', (ev) => {
     const barra = ev.target.closest('.ventana-barra');
     if (!barra || ev.target.closest('.vb') || angosto()) return;
-    barra.closest('.ventana').classList.toggle('maxima');
+    const v = barra.closest('.ventana');
+    v.classList.toggle('maxima');
+    if (v.classList.contains('maxima')) { v.style.width = ''; v.style.height = ''; v.style.maxHeight = ''; }
     guardarSesion();
   });
 
@@ -485,16 +545,61 @@
 
   /* ---------- Iconos del escritorio: seleccionar, mover y abrir ------------------------- */
   const iconos = [...escritorio.querySelectorAll('.iconos-app li')];
-  const posiciones = (() => { try { return JSON.parse(leer('iconos-v1')) || {}; } catch { return {}; } })();
+  const posiciones = (() => { try { return JSON.parse(leer('iconos-v2')) || {}; } catch { return {}; } })();
   const limitar = (li, x, y) => {
     const W = escritorio.clientWidth, H = escritorio.clientHeight - (angosto() ? 90 : 100);
     return [Math.round(Math.min(Math.max(0, x), W - li.offsetWidth)), Math.round(Math.min(Math.max(0, y), Math.max(0, H - li.offsetHeight)))];
   };
   const ponerIcono = (li, x, y) => { li.style.setProperty('--ix', x + 'px'); li.style.setProperty('--iy', y + 'px'); li.classList.add('movido'); };
-  const acomodarIconos = () => iconos.forEach((li) => {
-    const p = posiciones[li.dataset.icono];
-    if (p) { const [x, y] = limitar(li, p[0], p[1]); ponerIcono(li, x, y); }
-  });
+  // La cuadrícula del escritorio: cada icono ocupa una celda del mismo tamaño, como en Windows.
+  const celda = () => {
+    const li = iconos[0];
+    const cs = getComputedStyle(li);
+    const paso = parseFloat(cs.getPropertyValue('--paso-px')) || li.offsetHeight + 8;
+    return { w: li.offsetWidth + 6, h: paso, x0: parseFloat(cs.getPropertyValue('--margen-px')) || 8, y0: 12 };
+  };
+  const enCelda = (x, y) => {
+    const g = celda();
+    return [Math.max(0, Math.round((x - g.x0) / g.w)), Math.max(0, Math.round((y - g.y0) / g.h))];
+  };
+  const deCelda = ([c, r]) => { const g = celda(); return [g.x0 + c * g.w, g.y0 + r * g.h]; };
+  const maxCeldas = () => {
+    const g = celda();
+    const H = escritorio.clientHeight - (angosto() ? 100 : 110);
+    return [Math.max(1, Math.floor((escritorio.clientWidth - g.x0) / g.w)), Math.max(1, Math.floor((H - g.y0) / g.h))];
+  };
+  const ocupadas = (salvo) => new Set(iconos.filter((x) => !salvo.includes(x)).map((x) => enCelda(x.offsetLeft, x.offsetTop).join(',')));
+  // Lleva un icono a la celda libre más cercana a donde se soltó.
+  const acomodarEnCuadricula = (lis) => {
+    const [mc, mr] = maxCeldas();
+    const usadas = ocupadas(lis);
+    lis.forEach((li) => {
+      let [c, r] = enCelda(li.offsetLeft, li.offsetTop);
+      c = Math.min(c, mc - 1); r = Math.min(r, mr - 1);
+      let mejor = null;
+      for (let d = 0; d < 40 && !mejor; d++) {
+        for (let dc = -d; dc <= d && !mejor; dc++) for (let dr = -d; dr <= d && !mejor; dr++) {
+          if (Math.max(Math.abs(dc), Math.abs(dr)) !== d) continue;
+          const cc = c + dc, rr = r + dr;
+          if (cc < 0 || rr < 0 || cc >= mc || rr >= mr || usadas.has(cc + ',' + rr)) continue;
+          mejor = [cc, rr];
+        }
+      }
+      mejor = mejor || [c, r];
+      usadas.add(mejor.join(','));
+      const [x, y] = deCelda(mejor);
+      li.classList.add('asentando');
+      ponerIcono(li, x, y);
+      setTimeout(() => li.classList.remove('asentando'), 320);
+    });
+  };
+  const acomodarIconos = () => {
+    const [mc, mr] = maxCeldas();
+    iconos.forEach((li) => {
+      const p = posiciones[li.dataset.icono];
+      if (p) { const [x, y] = deCelda([Math.min(p[0], mc - 1), Math.min(p[1], mr - 1)]); ponerIcono(li, x, y); }
+    });
+  };
   acomodarIconos();
   addEventListener('resize', acomodarIconos);
   const seleccionar = (lis, sumar = false) => {
@@ -578,8 +683,10 @@
       clearTimeout(espera);
       li.removeEventListener('pointermove', mover); li.removeEventListener('pointerup', soltar); li.removeEventListener('pointercancel', soltar);
       if (arrastrando) {
-        inicioPos.forEach(([x]) => { x.classList.remove('arrastrando'); posiciones[x.dataset.icono] = [x.offsetLeft, x.offsetTop]; });
-        guardar('iconos-v1', JSON.stringify(posiciones));
+        inicioPos.forEach(([x]) => x.classList.remove('arrastrando'));
+        acomodarEnCuadricula(inicioPos.map(([x]) => x));
+        iconos.forEach((x) => { if (x.classList.contains('movido')) posiciones[x.dataset.icono] = enCelda(parseFloat(x.style.getPropertyValue('--ix')), parseFloat(x.style.getPropertyValue('--iy'))); });
+        guardar('iconos-v2', JSON.stringify(posiciones));
         sonar('toque');
       } else if (!conRaton && !cancelado && e.type === 'pointerup') {
         seleccionar([li]);
@@ -599,7 +706,7 @@
   escritorio.addEventListener('focusin', (ev) => { const li = ev.target.closest('.iconos-app li'); if (li) seleccionar([li]); });
   document.querySelector('[data-ordenar]')?.addEventListener('click', () => {
     for (const k in posiciones) delete posiciones[k];
-    guardar('iconos-v1', '{}');
+    guardar('iconos-v2', '{}');
     iconos.forEach((li) => { li.classList.remove('movido'); li.style.removeProperty('--ix'); li.style.removeProperty('--iy'); });
   });
 
@@ -620,6 +727,7 @@
       try {
         const carga = await traer(alt[1]);
         const n = document.importNode(carga.v, true);
+        fijarEnlaces(n, location.origin + alt[1]);
         prepararNueva(n, carga);
         n.classList.remove('lista-para-abrir');
         n.dataset.url = alt[1];

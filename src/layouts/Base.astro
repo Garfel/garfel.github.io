@@ -111,6 +111,10 @@ const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto
               toque: [[880], [930], [840], [990], [910]],
               sello: [[120, 48, 500], [112, 44, 540], [128, 52, 470], [118, 46, 520]],
               ronroneo: [[26, 180], [24, 170], [28, 190], [25, 200]],
+              // Teclas: un clic corto y seco de teclado mecánico, con ocho versiones casi iguales.
+              tecla: [[3200, 1800], [3400, 1700], [3000, 1900], [3600, 1750], [3100, 2000], [3300, 1650], [2900, 1850], [3500, 1950]],
+              'tecla-espacio': [[1500, 900], [1600, 950], [1400, 880], [1550, 920]],
+              'tecla-borrar': [[2400, 1300], [2600, 1350], [2300, 1250], [2500, 1400]],
             };
             const lista = VARIANTES[tipo];
             if (!lista) return;
@@ -126,6 +130,7 @@ const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto
             else if (tipo === 'minimizar') { ruido(0.19 + Math.random() * 0.03, a1, 0.04 * m, 0.6); tono(a2, a3, 0.18, 0.01 * m); }
             else if (tipo === 'sello') { tono(a1, a2, 0.22, 0.28 * m); ruido(0.06, a3, 0.12 * m, 0.5); }
             else if (tipo === 'toque') { tono(a1, a1, 0.045 + Math.random() * 0.015, 0.02 * m, 'triangle'); }
+            else if (tipo.startsWith('tecla')) { ruido(0.025 + Math.random() * 0.012, a1, 0.09 * m, 1.4, 'highpass'); ruido(0.04 + Math.random() * 0.01, a2, 0.05 * m, 2.2); }
             else if (tipo === 'ronroneo') {
               // Un ronroneo: ruido grave que late unas 25 veces por segundo.
               const dur = 1 + Math.random() * 0.3;

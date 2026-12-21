@@ -1,8 +1,9 @@
 ---
 // El escritorio: siempre está detrás de las ventanas. Los iconos empiezan en una columna
-// a la izquierda; se seleccionan con un clic, se abren con doble clic (o un toque en el teléfono)
-// y se pueden arrastrar a cualquier lugar. Cada quien guarda dónde los dejó.
-import IconoApp from './IconoApp.astro';
+// a la izquierda, con el mismo dibujo de tinta que el dock (sin el círculo, recortados como
+// calcomanía de papel). Se eligen con un clic, se abren con doble clic (o un toque en el teléfono)
+// y se arrastran; al soltarlos se acomodan solos en una cuadrícula. Cada quien guarda dónde los dejó.
+import Icono from './Icono.astro';
 import { ruta } from '../utils';
 const iconos = [
   ['think', 'Think', ruta('think/')],
@@ -15,7 +16,7 @@ const iconos = [
   <ul class="iconos-app" role="list">
     {iconos.map(([k, n, h], i) => (
       <li style={`--i:${i}`} data-icono={k}>
-        <a href={h} data-app={k} draggable="false"><span class="icono-app"><IconoApp tipo={k} /></span><span class="icono-app-nombre">{n}</span></a>
+        <a href={h} data-app={k} draggable="false"><span class="icono-app"><Icono tipo={k} /></span><span class="icono-app-nombre">{n}</span></a>
       </li>
     ))}
   </ul>
