@@ -33,7 +33,7 @@ const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : SITIO.nombre;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const [claro, oscuro] = ['#f6eedd', '#2a2230'];
 // El fondo del escritorio: la tarde en el desierto (claro) y la noche (oscuro), ancho y alto.
-const fondos = ['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto'].map((f) => `--f-${f}:url(${ruta(`barro/fondo-${f}.jpg`)})`).join(';');
+const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto'].map((f) => `--f-${f}:url("${ruta(`barro/fondo-${f}.jpg`)}")`).join(';')}}`;
 ---
 <!doctype html>
 <html lang="en" data-lado={lado ?? 'neutral'} data-portada={portada ? '1' : undefined} data-pagina-idioma={idioma}>
@@ -96,9 +96,10 @@ const fondos = ['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto'].map((f
         }
       })();
     </script>
+    <style set:html={fondos}></style>
   </head>
   <body>
-    <div class="fondo" aria-hidden="true" style={fondos}></div>
+    <div class="fondo" aria-hidden="true"></div>
     <Barra lado={lado} pagina={pagina} />
     <main>
       <slot />
