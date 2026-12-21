@@ -350,7 +350,7 @@
       v.remove();
       const f = frente();
       if (f) enfocar(f, false);
-      if (historia) ponerUrl('replace'); else { marcarDock(); guardarSesion(); }
+      if (historia) ponerUrl('replace'); else { document.title = (frente() && frente().dataset.doc) || tituloInicio; marcarDock(); guardarSesion(); }
     };
     if (quieto || !v.animate) return quitar();
     v.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.94)', opacity: 0, filter: 'blur(2px)' }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished.then(quitar, quitar);
