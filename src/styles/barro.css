@@ -62,13 +62,9 @@ body { background: transparent; color: var(--texto); font-family: var(--serif); 
 /* --- Fondo de pantalla ------------------------------------------------------ */
 .fondo {
   position: fixed; inset: 0; z-index: -1;
-  background: var(--f-tarde-ancho) center 62% / cover no-repeat, #e6c79a;
+  background-color: #e6c79a;
 }
-html.oscuro .fondo { background: var(--f-noche-ancho) center 62% / cover no-repeat, #3a2c26; }
-@media (max-aspect-ratio: 4/5) {
-  .fondo { background: var(--f-tarde-alto) center 40% / cover no-repeat, #e6c79a; }
-  html.oscuro .fondo { background: var(--f-noche-alto) center 40% / cover no-repeat, #3a2c26; }
-}
+/* El dibujo del fondo (tarde, noche, ancho y alto) se pone en Base.astro. */
 
 /* --- Firma (M y G en un trazo) -------------------------------------------- */
 .marca { display: block; width: 100%; height: 100%; color: currentColor; }
@@ -965,3 +961,7 @@ html[data-vol='0'] .barra-sonido .onda1, html[data-vol='0'] .barra-sonido .onda2
 .feel-contenido .original figcaption { font: italic .84rem var(--titulos); margin-top: .7rem; text-align: center; }
 .feel-contenido .escrito-cabecera { margin-bottom: 1.6rem; }
 .feel-contenido .hojas { font-size: .95rem; }
+
+/* El fondo: la capa fija va en z-index 0 (con z-index negativo Safari a veces no la dibuja
+   cuando la página no se desplaza). Su dibujo se pone en Base.astro con la dirección escrita. */
+.fondo { z-index: 0; transform: translateZ(0); pointer-events: none; }

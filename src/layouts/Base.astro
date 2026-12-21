@@ -34,7 +34,13 @@ const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : SITIO.nombre;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const [claro, oscuro] = ['#f6eedd', '#2a2230'];
 // El fondo del escritorio: la tarde en el desierto (claro) y la noche (oscuro), ancho y alto.
-const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto'].map((f) => `--f-${f}:url("${ruta(`barro/fondo-${f}.jpg`)}")`).join(';')}}`;
+// Las reglas van aquí con la dirección escrita (no en variables): Safari resuelve una dirección
+// relativa dentro de una variable contra la hoja de estilos, y en la vista previa el fondo no salía.
+const u = (f: string) => `url("${ruta(`barro/fondo-${f}.jpg`)}")`;
+const fondos = `:root{${['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto'].map((f) => `--f-${f}:${u(f)}`).join(';')}}`
+  + `.fondo{background:${u('tarde-ancho')} center 62%/cover no-repeat,#e6c79a}`
+  + `html.oscuro .fondo{background:${u('noche-ancho')} center 62%/cover no-repeat,#3a2c26}`
+  + `@media (max-aspect-ratio:4/5){.fondo{background:${u('tarde-alto')} center 40%/cover no-repeat,#e6c79a}html.oscuro .fondo{background:${u('noche-alto')} center 40%/cover no-repeat,#3a2c26}}`;
 ---
 <!doctype html>
 <html lang="en" data-pagina-idioma={idioma}>
