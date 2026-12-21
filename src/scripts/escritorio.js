@@ -255,7 +255,7 @@
       a.classList.toggle('abierta', suyas.length > 0);
       a.classList.toggle('dormida', suyas.length > 0 && suyas.every((v) => v.classList.contains('minimizada')));
       // Cuántas de esta app están minimizadas: con dos o más, un numerito en el icono.
-      const n = suyas.filter((v) => v.classList.contains('minimizada')).length;
+      const n = suyas.filter((v) => v.classList.contains('minimizada') || v.classList.contains('yendose')).length;
       let c = a.querySelector('.cuenta');
       if (n > 1) {
         if (!c) { c = document.createElement('span'); c.className = 'cuenta'; c.setAttribute('aria-hidden', 'true'); a.append(c); }
@@ -350,7 +350,9 @@
     v.style.transformOrigin = '0 0';
     v.classList.add('en-genio');
     const an = v.animate(cuadros, { duration: duracion, easing: 'linear', fill: abrirla ? 'none' : 'forwards' });
-    const limpiar = () => { v.style.transformOrigin = ''; v.classList.remove('en-genio'); };
+    v._genio = an;
+    // Solo limpia la animación que sigue viva: si otra la reemplazó, no le toca.
+    const limpiar = () => { if (v._genio !== an) return; v._genio = null; v.style.transformOrigin = ''; v.classList.remove('en-genio'); };
     an.finished.then(abrirla ? limpiar : () => {}, limpiar);
     an.limpiar = limpiar;
     return an;
@@ -458,12 +460,16 @@
   };
 
   const minimizar = (v) => {
-    if (!v || v.classList.contains('minimizada')) return;
+    if (!v || v.classList.contains('minimizada') || v.classList.contains('yendose')) return;
     const hacia = alDock(v.dataset.app);
+    // Ya cuenta como minimizada mientras va de camino al dock, por si tocan el dock enseguida.
+    v.classList.add('yendose');
+    v.dataset.dormida = Date.now();
     sonar('minimizar');
     const listo = () => {
+      if (!v.classList.contains('yendose')) return; // la regresaron antes de llegar
+      v.classList.remove('yendose');
       v.classList.add('minimizada');
-      v.dataset.dormida = Date.now();
       v.setAttribute('aria-hidden', 'true');
       v.getAnimations?.().forEach((a) => a.cancel());
       const f = frente();
@@ -484,7 +490,7 @@
     ], { duration: 380, easing: 'cubic-bezier(.55,0,.75,.4)', fill: 'forwards' }).finished.then(listo, listo);
   };
   const restaurar = (v) => {
-    v.classList.remove('minimizada');
+    v.classList.remove('minimizada', 'yendose');
     v.removeAttribute('aria-hidden');
     v.getAnimations?.().forEach((a) => a.cancel());
     enfocar(v);
@@ -551,7 +557,7 @@
     const app = a.dataset.app || a.dataset.dock;
     const url = new URL(a.getAttribute('href'), location.href).pathname;
     const suyas = todas().filter((v) => v.dataset.app === app);
-    const dormidas = suyas.filter((v) => v.classList.contains('minimizada'));
+    const dormidas = suyas.filter((v) => v.classList.contains('minimizada') || v.classList.contains('yendose'));
     const f = frente();
     if (dormidas.length > 1) return abrirPila(a, dormidas);
     if (dormidas.length) return restaurar(dormidas[0]);
