@@ -1,11 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
+import Ventana from '../components/Ventana.astro';
 import { ruta } from '../utils';
 ---
 <Base titulo="Not found">
-  <header class="encabezado">
-    <h1>This page doesn’t exist</h1>
-    <p>The link may be mistyped, or the page may have moved.</p>
-  </header>
-  <p><a href={ruta()}>Back to the start</a></p>
+  <Ventana titulo="Not found" clase="ventana-chica">
+    <header class="encabezado">
+      <h1>This page doesn’t exist</h1>
+      <p>The link may be mistyped, or the page may have moved.</p>
+    </header>
+    <p><a href={ruta()}>Back to the desktop</a></p>
+  </Ventana>
 </Base>

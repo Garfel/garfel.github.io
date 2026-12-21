@@ -37,6 +37,9 @@ Dicho de forma simple: **la reescritura conservó lo que la gente quiso decir y 
 
 Eso no convierte el mensaje en una mentira. La persona no ocultó nada; simplemente dejó de enviar información que nunca había decidido enviar. Por eso el fenómeno es tan difícil de ver. No hay engaño que denunciar. Solo hay menos persona en el texto.
 
+
+<figure class="dibujo"><svg class="d" viewBox="0 0 400 240" role="img" aria-label="Una hoja con dos capas, lo que quise decir y lo que revelé sin querer, pasa por una IA y sale solo con la primera capa"><defs><filter id="pf1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs><g filter="url(#pf1)"><path class="s" d="M24 50h96v120h-96z"/><path class="s" d="M36 74h72M36 92h60M36 110h70"/><path class="a" d="M36 136q10-6 18 0t18 0 18 0M36 152q8 6 16 0t16 2M88 156l4-6 4 6"/><path class="s" d="M166 82h68v56h-68z"/><path class="s" d="M178 98h44M178 114h44"/><circle class="af" cx="200" cy="128" r="3"/><path class="s" d="M128 110h30M150 102l8 8-8 8M240 110h30M262 102l8 8-8 8"/><path class="s" d="M280 50h96v120h-96z"/><path class="s" d="M292 74h72M292 92h60M292 110h70"/><path class="l dash" d="M292 136h60M292 152h40"/></g><text x="72" y="36" text-anchor="middle">lo que escribí</text><text x="200" y="70" class="dm" text-anchor="middle">la IA</text><text x="328" y="36" text-anchor="middle">lo que llega</text><text x="72" y="196" class="dm" text-anchor="middle">lo que quise decir</text><text x="80" y="218" class="ac" text-anchor="middle">y lo que se me escapó</text><text x="328" y="196" class="dm" text-anchor="middle">lo que quise decir</text><text x="328" y="218" class="dm" text-anchor="middle">y casi nada más</text></svg><figcaption>El mensaje llega entero. La persona, no tanto.</figcaption></figure>
+
 ## 2. Por qué no lo notamos
 
 Si la pérdida fuera evidente, la compensaríamos. No lo es.
@@ -90,6 +93,9 @@ Ahora pongamos una máquina en medio. En 2022, Samantha Robertson y Mark Díaz [
 Ese detalle cambia el problema. La herramienta no solo borra señales verdaderas sobre una persona. También fabrica señales falsas y se las atribuye. Un error torpe invita a preguntar. Un error fluido se lee como intención.
 
 Y aquí aparece algo que me parece el centro de todo: la torpeza de quien escribe en un idioma que no domina es incómoda, pero abre la puerta a la reparación. El otro nota que algo no encaja y pregunta. Un texto pulido cierra esa puerta. No hay nada que preguntar porque todo suena bien. El malentendido sigue ahí; solo deja de ser visible.
+
+
+<figure class="dibujo"><svg class="d" viewBox="0 0 400 250" role="img" aria-label="Un mensaje con doble palomita de visto y una respuesta que no llega, con la pregunta: ¿y entendió?"><defs><filter id="pf2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs><g filter="url(#pf2)"><path class="s" d="M60 40h200q12 0 12 12v40q0 12-12 12H92l-20 18 2-18h-14q-12 0-12-12V52q0-12 12-12z"/><path class="s" d="M74 62h150M74 82h110"/><path class="a" style="stroke-width:3" d="M236 92l6 6 12-14M248 92l6 6 12-14"/><path class="s" d="M140 140h200q12 0 12 12v34q0 12-12 12h-20l2 16-18-16H140q-12 0-12-12v-34q0-12 12-12z"/><circle class="cf" cx="204" cy="169" r="4"/><circle class="cf" cx="222" cy="169" r="4"/><circle class="cf" cx="240" cy="169" r="4"/></g><text x="300" y="70" class="ac">visto</text><text x="40" y="176" class="ac">¿y entendió?</text><text x="200" y="236" class="dm" text-anchor="middle">mucha recepción, poca comprensión</text></svg><figcaption>Sabemos que lo leyó. No sabemos qué entendió.</figcaption></figure>
 
 ## 5. Del otro lado: el visto
 

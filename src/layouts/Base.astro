@@ -1,30 +1,19 @@
 ---
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/wght-italic.css';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/geist';
 import '@fontsource-variable/eb-garamond';
 import '@fontsource-variable/eb-garamond/wght-italic.css';
 import '@fontsource-variable/fraunces/opsz.css';
 import '@fontsource-variable/fraunces/opsz-italic.css';
-import '../styles/global.css';
-import '../styles/papel.css';
-import '../styles/escenario.css';
-import '../styles/opciones.css';
-import Nav from '../components/Nav.astro';
-import Letra from '../components/Letra.astro';
-import Ajustes from '../components/Ajustes.astro';
-import Idioma from '../components/Idioma.astro';
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/instrument-sans';
-import '@fontsource/ibm-plex-serif/300.css';
-import '@fontsource/ibm-plex-serif/300-italic.css';
-import '@fontsource/ibm-plex-serif/400.css';
-import '@fontsource/ibm-plex-serif/400-italic.css';
-import '@fontsource/ibm-plex-serif/500.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import Pie from '../components/Pie.astro';
+import '@fontsource/caveat/500.css';
+import '@fontsource/caveat/700.css';
+import '../styles/global.css';
+import '../styles/barro.css';
+import Barra from '../components/Barra.astro';
+import Dock from '../components/Dock.astro';
+import Letra from '../components/Letra.astro';
+import Idioma from '../components/Idioma.astro';
 import { SITIO } from '../sitio';
 import { ruta, type Lado } from '../utils';
 
@@ -37,17 +26,17 @@ interface Props {
   lado?: Lado;
   portada?: boolean;
   privado?: boolean;
+  pagina?: string;
 }
-const { titulo, descripcion = SITIO.descripcion, tipo = 'website', idioma = SITIO.idioma, alternas = [], lado, portada = false, privado = false } = Astro.props;
+const { titulo, descripcion = SITIO.descripcion, tipo = 'website', idioma = SITIO.idioma, alternas = [], lado, portada = false, privado = false, pagina } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} · ${SITIO.nombre}` : SITIO.nombre;
 const canonica = new URL(Astro.url.pathname, Astro.site);
-// Solo en la vista previa: un panel para comparar tipografías, transiciones y estilos de lectura.
-const vista = process.env.VISTA === '1';
-const colores = { think: ['#1b1a18', '#1b1a18'], feel: ['#0d0c0b', '#0d0c0b'] } as const;
-const [claro, oscuro] = lado ? colores[lado] : ['#0d0c0b', '#0d0c0b'];
+const [claro, oscuro] = ['#f6eedd', '#2a2230'];
+// El fondo del escritorio: la tarde en el desierto (claro) y la noche (oscuro), ancho y alto.
+const fondos = ['tarde-ancho', 'tarde-alto', 'noche-ancho', 'noche-alto'].map((f) => `--f-${f}:url(${ruta(`barro/fondo-${f}.jpg`)})`).join(';');
 ---
 <!doctype html>
-<html lang="en" data-lado={lado ?? 'neutral'} data-vista={vista ? '1' : undefined} data-portada={portada ? '1' : undefined} data-pagina-idioma={idioma}>
+<html lang="en" data-lado={lado ?? 'neutral'} data-portada={portada ? '1' : undefined} data-pagina-idioma={idioma}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -81,9 +70,6 @@ const [claro, oscuro] = lado ? colores[lado] : ['#0d0c0b', '#0d0c0b'];
             if (u.pathname !== location.pathname) { location.replace(u.pathname + location.hash); return; }
           }
         } else if (raiz.dataset.portada) raiz.classList.add('elegir-idioma');
-        // Opciones de diseño (en el sitio final queda fija la que se elija).
-        const opciones = { fuente: 'fraunces', transicion: 'niebla', lectura: 'tinta' };
-        for (const k in opciones) { let v = null; if (raiz.dataset.vista) try { v = localStorage.getItem('opc-' + k); } catch {} raiz.dataset[k] = v || opciones[k]; }
         let t = null;
         try { t = localStorage.getItem('tema'); } catch {}
         raiz.classList.toggle('oscuro', t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches);
@@ -112,14 +98,14 @@ const [claro, oscuro] = lado ? colores[lado] : ['#0d0c0b', '#0d0c0b'];
     </script>
   </head>
   <body>
-    {!portada && <Nav lado={lado} />}
+    <div class="fondo" aria-hidden="true" style={fondos}></div>
+    <Barra lado={lado} pagina={pagina} />
     <main>
       <slot />
     </main>
-    {!portada && <Pie />}
+    <Dock lado={lado} pagina={pagina} />
     <Idioma portada={portada} />
     <Letra />
-    {vista && <Ajustes />}
     <div class="velo" aria-hidden="true"></div>
     <script is:inline>
       {
@@ -147,6 +133,30 @@ const [claro, oscuro] = lado ? colores[lado] : ['#0d0c0b', '#0d0c0b'];
           setTimeout(() => { location.href = a.href; }, 260);
         });
         addEventListener('pageshow', (e) => { if (e.persisted) { velo.classList.remove('activo'); delete raiz.dataset.vt; } });
+
+        // La hora de Mexicali en la barra de arriba.
+        const hora = document.querySelector('.barra-hora');
+        const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Tijuana' });
+        const ponerHora = () => { hora.textContent = fmt.format(new Date()).replace('AM', 'a.m.').replace('PM', 'p.m.'); };
+        ponerHora();
+        setInterval(ponerHora, 20000);
+
+        // ES / EN en la barra: cambia el idioma de lectura y, si este texto tiene la otra versión, la abre.
+        const botonIdioma = document.querySelector('[data-cambiar-idioma]');
+        const idiomaActual = () => raiz.dataset.idioma || raiz.dataset.paginaIdioma || 'en';
+        botonIdioma.textContent = idiomaActual().toUpperCase();
+        botonIdioma.addEventListener('click', () => {
+          const nuevo = idiomaActual() === 'es' ? 'en' : 'es';
+          raiz.dataset.idioma = nuevo;
+          try { localStorage.setItem('idioma', nuevo); } catch {}
+          const alt = document.querySelector('link[rel="alternate"][hreflang="' + nuevo + '"]');
+          if (alt && new URL(alt.href).pathname !== location.pathname) location.href = new URL(alt.href).pathname;
+          else location.reload();
+        });
+
+        // El gato: al tocarlo se despierta un momento.
+        const gato = document.querySelector('.gato');
+        gato?.addEventListener('click', () => { gato.classList.remove('despierto'); void gato.offsetWidth; gato.classList.add('despierto'); });
       }
     </script>
   </body>

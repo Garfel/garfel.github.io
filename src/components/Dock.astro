@@ -1,0 +1,32 @@
+---
+// El dock de abajo: cuatro iconos de barro y un gato dormido encima.
+import Icono from './Icono.astro';
+import { ruta, type Lado } from '../utils';
+interface Props { lado?: Lado; pagina?: string }
+const { lado, pagina } = Astro.props;
+const actual = lado ?? pagina;
+const items = [
+  ['think', 'Think', ruta('think/')],
+  ['feel', 'Feel', ruta('feel/')],
+  ['music', 'Music', ruta('music/')],
+  ['about', 'About', ruta()],
+] as const;
+---
+<nav class="dock" aria-label="Dock">
+  <button type="button" class="gato" aria-label="A sleeping cat">
+    <svg viewBox="-56 -48 112 70" aria-hidden="true">
+      <g class="gato-cuerpo">
+        <path d="M-44 4C-46 -30 34 -38 44 -6C48 8 32 14 0 14C-30 14 -44 12 -44 4z" />
+        <path class="gato-cola" d="M40 2q22 6 6 18q-30 8 -70 -2" fill="none" stroke-width="7" stroke-linecap="round" />
+        <circle cx="-30" cy="-8" r="16" /><path d="M-44 -14l-4 -17 13 9zM-26 -21l6 -15 5 15z" />
+        <path class="gato-ojos" d="M-38 -8q3 3 6 0M-27 -8q3 3 6 0" fill="none" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+    </svg>
+    <span class="zz" aria-hidden="true">z<span>z</span></span>
+  </button>
+  <ul>
+    {items.map(([k, n, h]) => (
+      <li><a href={h} aria-current={actual === k ? 'page' : undefined}><span class="dock-icono"><Icono tipo={k} /></span><span class="dock-nombre">{n}</span></a></li>
+    ))}
+  </ul>
+</nav>

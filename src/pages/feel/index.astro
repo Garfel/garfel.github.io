@@ -3,11 +3,15 @@
 // Los textos viajan cifrados en public/feel/ (los prepara scripts/cerrar-feel.mjs)
 // y se abren en el navegador de quien sepa la contraseña.
 import Base from '../../layouts/Base.astro';
+import Ventana from '../../components/Ventana.astro';
 ---
 <Base titulo="Feel" lado="feel" privado>
+  <Ventana titulo="Feel" clase="ventana-feel">
   <div id="feel" data-datos="datos.json" data-imagenes="i/" data-formato="bin">
     <form class="candado" autocomplete="off">
       <h1 class="sr">Feel</h1>
+      <svg class="candado-dibujo" viewBox="-30 -34 60 64" aria-hidden="true"><path class="g-trazo" d="M-12 -6v-9a12 12 0 0 1 24 0v9"/><rect class="g-papel" x="-20" y="-6" width="40" height="32" rx="5"/><rect class="g-trazo" x="-20" y="-6" width="40" height="32" rx="5"/><circle class="g-sello" cy="8" r="5"/></svg>
+      <p class="candado-pista">These ones are private.</p>
       <label class="sr" for="clave">Password</label>
       <div class="candado-fila">
         <input id="clave" name="clave" type="password" placeholder="Password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required />
@@ -17,6 +21,7 @@ import Base from '../../layouts/Base.astro';
     </form>
     <div class="feel-contenido" hidden></div>
   </div>
+  </Ventana>
   <script is:inline>
     {
       const raiz = document.getElementById('feel');

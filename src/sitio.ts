@@ -5,4 +5,7 @@ export const SITIO = {
   presentacion:
     'An ordinary human being, trying to understand this world with the little I know and the much I feel. I write to give shape to what I can’t say out loud.',
   idioma: 'en',
+  // Tus playlists públicas de Spotify: el nombre y el enlace que da «Compartir → Copiar enlace».
+  // Ejemplo: { nombre: 'Para leer despacio', enlace: 'https://open.spotify.com/playlist/...' }
+  playlists: [] as { nombre: string; enlace: string }[],
 };

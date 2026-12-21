@@ -47,7 +47,19 @@ Edita `src/sitio.ts`.
 
 ## Cambiar colores o letras
 
-Todo está al principio de `src/styles/global.css`.
+El diseño se llama Barro: el blog es un escritorio dibujado a mano sobre la sierra de Mexicali.
+Los colores están al principio de `src/styles/barro.css`. Los fondos de pantalla (tarde y noche,
+para pantalla ancha y para teléfono) están en `public/barro/`.
+
+## Música
+
+Las playlists que aparecen en la ventana de Música se ponen en `src/sitio.ts`, en `playlists`:
+el nombre de cada una y su enlace público de Spotify (Compartir → Copiar enlace).
+
+## Dibujos en los ensayos
+
+Los dibujos van dentro del `.md`, como `<figure class="dibujo">` con un SVG adentro. Usan las clases
+`s` (tinta), `a` (barro) y los textos a mano, y cambian solos de color en modo noche.
 
 ## Probarlo en una computadora (opcional)
 

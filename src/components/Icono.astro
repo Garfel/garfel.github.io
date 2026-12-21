@@ -1,0 +1,27 @@
+---
+// Iconos dibujados a mano para el escritorio Barro: libro (Think), carta (Feel),
+// nota (Música), gato (Sobre mí).
+interface Props { tipo: 'think' | 'feel' | 'music' | 'about' }
+const { tipo } = Astro.props;
+---
+<svg class="glifo" viewBox="-24 -24 48 48" aria-hidden="true">
+  {tipo === 'think' && (<g>
+    <path class="g-relleno" d="M-18 -10q9-5 18 0q9-5 18 0v22q-9-5-18 0q-9-5-18 0z" />
+    <path class="g-trazo" d="M-18 -10q9-5 18 0q9-5 18 0v22q-9-5-18 0q-9-5-18 0zM0 -10v22" />
+  </g>)}
+  {tipo === 'feel' && (<g>
+    <rect class="g-papel" x="-18" y="-12" width="36" height="24" rx="2" />
+    <path class="g-trazo" d="M-18 -12h36v24h-36zM-18 -12l18 14 18-14" />
+    <circle class="g-sello" cy="4" r="6" />
+  </g>)}
+  {tipo === 'music' && (<g>
+    <path class="g-trazo" d="M-6 10V-12l16-4v20" />
+    <ellipse class="g-tinta" cx="-10" cy="10" rx="6" ry="4.5" />
+    <ellipse class="g-tinta" cx="6" cy="5" rx="6" ry="4.5" />
+    <circle class="g-sello" cx="-10" cy="10" r="2.6" />
+  </g>)}
+  {tipo === 'about' && (<g>
+    <path class="g-tinta" d="M-16 14q0-22 16-22t16 22zM-12 -2l-2-12 9 7zM12 -2l2-12-9 7z" />
+    <circle class="g-ojo" cx="-5" cy="2" r="1.8" /><circle class="g-ojo" cx="5" cy="2" r="1.8" />
+  </g>)}
+</svg>

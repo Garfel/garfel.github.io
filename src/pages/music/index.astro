@@ -1,0 +1,32 @@
+---
+// Música: las playlists públicas de Spotify de Mariano, cada una en su reproductor.
+// Sin cuenta se escuchan fragmentos de 30 segundos; con su cuenta, completas. Nada suena solo.
+import Base from '../../layouts/Base.astro';
+import Ventana from '../../components/Ventana.astro';
+import { SITIO } from '../../sitio';
+const listas = SITIO.playlists.map((p) => {
+  const id = p.enlace.match(/playlist\/([A-Za-z0-9]+)/)?.[1];
+  return { ...p, id };
+}).filter((p) => p.id);
+---
+<Base titulo="Music" pagina="music">
+  <Ventana titulo="Music" clase="ventana-musica">
+    <h1 class="musica-titulo">My playlists</h1>
+    {listas.length ? (
+      <ul class="playlists">
+        {listas.map((p) => (
+          <li>
+            <p class="playlist-nombre">{p.nombre}</p>
+            <iframe title={`Spotify: ${p.nombre}`} src={`https://open.spotify.com/embed/playlist/${p.id}?utm_source=generator&theme=0`} width="100%" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="playlists-vacio">
+        <svg class="disco" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="36" /><circle r="22" class="surco" /><circle r="9" class="centro" /><circle r="2.5" class="hoyo" /></svg>
+        <p>The playlists are on their way.</p>
+      </div>
+    )}
+    <p class="musica-nota">Without a Spotify account you hear 30-second previews; signed in, full songs. Nothing plays on its own.</p>
+  </Ventana>
+</Base>

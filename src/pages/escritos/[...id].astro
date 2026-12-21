@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Ventana from '../../components/Ventana.astro';
 import { escritosPublicados, minutos, ruta, lado as ladoDe, LADOS } from '../../utils';
 
 export async function getStaticPaths() {
@@ -31,8 +32,9 @@ const secciones = headings.filter((h) => h.depth === 2);
 ---
 <Base titulo={escrito.data.title} descripcion={escrito.data.description} tipo="article" idioma={idioma} alternas={alternas} lado={lado}>
   <div class="progreso" aria-hidden="true"></div>
+  <Ventana titulo={escrito.data.title} etiqueta={escrito.data.title} clase={`ventana-escrito ventana-${lado}`} cerrar={ruta(`${lado}/`)}>
   <header class="escrito-cabecera">
-    {lado === 'think' && <p class="meta">{minutos(escrito.body)} min read</p>}
+    {lado === 'think' && <p class="meta">Think · {minutos(escrito.body)} min read</p>}
     <h1 lang={idioma}>{escrito.data.title}</h1>
     {escrito.data.description && <p class="subtitulo" lang={idioma}>{escrito.data.description}</p>}
     {otro && (
@@ -77,13 +79,12 @@ const secciones = headings.filter((h) => h.depth === 2);
     <a href={ruta(`${lado}/`)}>← {LADOS[lado].nombre}</a>
     <button type="button" id="compartir" data-hecho="Link copied">Share</button>
   </footer>
+  </Ventana>
 </Base>
 
 <script is:inline>
   {
     // Índice abierto en pantallas anchas
-    const indice = document.querySelector('.indice');
-    if (indice && matchMedia('(min-width: 80rem)').matches) indice.open = true;
 
     // Barra de progreso de lectura
     const barra = document.querySelector('.progreso');

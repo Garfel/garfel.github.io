@@ -39,6 +39,9 @@ Put simply: **the rewriting kept what people meant to say and erased part of wha
 
 That doesn't turn the message into a lie. The person hid nothing; they simply stopped sending information they had never decided to send. That's why the phenomenon is so hard to see. There's no deception to call out. There's just less person in the text.
 
+
+<figure class="dibujo"><svg class="d" viewBox="0 0 400 240" role="img" aria-label="A page with two layers, what I meant and what I revealed by accident, goes through an AI and comes out with only the first layer"><defs><filter id="pf1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs><g filter="url(#pf1)"><path class="s" d="M24 50h96v120h-96z"/><path class="s" d="M36 74h72M36 92h60M36 110h70"/><path class="a" d="M36 136q10-6 18 0t18 0 18 0M36 152q8 6 16 0t16 2M88 156l4-6 4 6"/><path class="s" d="M166 82h68v56h-68z"/><path class="s" d="M178 98h44M178 114h44"/><circle class="af" cx="200" cy="128" r="3"/><path class="s" d="M128 110h30M150 102l8 8-8 8M240 110h30M262 102l8 8-8 8"/><path class="s" d="M280 50h96v120h-96z"/><path class="s" d="M292 74h72M292 92h60M292 110h70"/><path class="l dash" d="M292 136h60M292 152h40"/></g><text x="72" y="36" text-anchor="middle">what I wrote</text><text x="200" y="70" class="dm" text-anchor="middle">the AI</text><text x="328" y="36" text-anchor="middle">what arrives</text><text x="72" y="196" class="dm" text-anchor="middle">what I meant</text><text x="80" y="218" class="ac" text-anchor="middle">and what slipped out</text><text x="328" y="196" class="dm" text-anchor="middle">what I meant</text><text x="328" y="218" class="dm" text-anchor="middle">and little else</text></svg><figcaption>The message arrives whole. The person, not so much.</figcaption></figure>
+
 ## 2. Why we don't notice
 
 If the loss were obvious, we would make up for it. It isn't.
@@ -92,6 +95,9 @@ Now let's put a machine in the middle. In 2022, Samantha Robertson and Mark Día
 That detail changes the problem. The tool doesn't only erase true signals about a person. It also manufactures false ones and attributes them to that person. A clumsy mistake invites a question. A fluent mistake reads as intent.
 
 And here is what seems to me the center of it all: the clumsiness of someone writing in a language they haven't mastered is uncomfortable, but it opens the door to repair. The other person notices something doesn't fit and asks. A polished text closes that door. There's nothing to ask because everything sounds fine. The misunderstanding is still there; it just stops being visible.
+
+
+<figure class="dibujo"><svg class="d" viewBox="0 0 400 250" role="img" aria-label="A message with a double check mark for seen and a reply that never comes, with the question: but did they understand?"><defs><filter id="pf2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs><g filter="url(#pf2)"><path class="s" d="M60 40h200q12 0 12 12v40q0 12-12 12H92l-20 18 2-18h-14q-12 0-12-12V52q0-12 12-12z"/><path class="s" d="M74 62h150M74 82h110"/><path class="a" style="stroke-width:3" d="M236 92l6 6 12-14M248 92l6 6 12-14"/><path class="s" d="M140 140h200q12 0 12 12v34q0 12-12 12h-20l2 16-18-16H140q-12 0-12-12v-34q0-12 12-12z"/><circle class="cf" cx="204" cy="169" r="4"/><circle class="cf" cx="222" cy="169" r="4"/><circle class="cf" cx="240" cy="169" r="4"/></g><text x="300" y="70" class="ac">seen</text><text x="40" y="176" class="ac">but understood?</text><text x="200" y="236" class="dm" text-anchor="middle">plenty of receipt, little understanding</text></svg><figcaption>We know they read it. We don’t know what they understood.</figcaption></figure>
 
 ## 5. On the other side: "seen"
 
